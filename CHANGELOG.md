@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.7.0
+- English and Polish (setting `language`: auto, en or pl). In auto mode the crab follows the language of your messages.
+- A library of about 290 lines per language: tips, facts about tokens and caching, IT work advice, well-being nudges, greetings by time of day, reactions to finished replies, errors, work and sleep.
+- A shuffle bag: every line is shown once before any repeats.
+- Break reminder roughly every 45 minutes, and a `wellbeing` switch to turn well-being lines off.
+- New README in English and Polish, with a hero image.
+
+
 ## 0.6.0
 - Krab reaguje na narzędzia: czyta (lupa) przy Read, Grep, Glob i wyszukiwaniu, gałąź przy git i gh, ptaszek przy testach, tsc i lint.
 - Krab krzywi się przez 3 s, gdy narzędzie zwróci błąd.

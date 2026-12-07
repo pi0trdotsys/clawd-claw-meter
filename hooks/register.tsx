@@ -2,6 +2,8 @@ import { atom, read, update } from 'claude-code'
 import type { Register, SessionRateLimit, ThemeSetArgs, TurnUsage } from 'claude-code'
 
 import { makeColors } from './make-colors.js'
+import { LANGS } from './messages.js'
+import type { Lang } from './messages.js'
 
 // Orange phosphor on dark brown-black, with a little pixel crab that talks.
 const { theme, problems } = makeColors({
@@ -218,22 +220,9 @@ ${bg === 'crab' ? `<g class="walk" opacity=".3"><svg x="126" y="4" width="28" he
 
 // ---------- state ----------
 
-const tip = atom({ plugin: 'terminal-night', key: 'tip' } as const, 'Cześć! Pokażę tu zużycie kontekstu, limity i wskazówki.')
+const tip = atom({ plugin: 'terminal-night', key: 'tip' } as const, LANGS.en.ui.initial)
 const isHidden = atom({ plugin: 'terminal-night', key: 'isHidden' } as const, false)
 const moodAtom = atom({ plugin: 'terminal-night', key: 'mood' } as const, 'calm')
-
-const TIPS = [
-  'Długa rozmowa? /compact skraca kontekst i oszczędza tokeny.',
-  'Nowy, niezwiązany temat? Zacznij nową sesję zamiast ciągnąć starą.',
-  'CLAUDE.md w projekcie oszczędza tłumaczenie tego samego za każdym razem.',
-  'Duże zadania najpierw w trybie planu, potem wykonanie.',
-  'Wyłącz nieużywane MCP i pluginy, każdy zjada część kontekstu.',
-  'Ciekawostka: cache promptów czyta powtarzany kontekst taniej niż świeże tokeny.',
-  'Ciekawostka: długie wyniki narzędzi (logi, duże pliki) najszybciej pożerają kontekst.',
-  'Ciekawostka: przerwa dłuższa niż kilka minut wygasza cache, więc kolejna odpowiedź kosztuje więcej.',
-  'Podpowiedź: proś o konkretne pliki i zakresy zamiast "przejrzyj całe repo".',
-  'Podpowiedź: proste zadania (czytanie, szukanie) możesz zlecać mniejszemu modelowi.',
-]
 
 const styleFor = (bg: Background): ThemeSetArgs => ({
   colors: theme,
@@ -248,9 +237,29 @@ const styleFor = (bg: Background): ThemeSetArgs => ({
   },
 })
 
+// Words that only Polish text carries, for the "auto" language setting.
+const PL_WORDS = new Set(['tak', 'nie', 'jak', 'czy', 'dla', 'jest', 'prosze', 'zrob', 'dodaj', 'mozesz', 'sie', 'gdzie', 'teraz', 'wszystko', 'dziekuje'])
+
+const detect = (text: string): Lang | undefined => {
+  if (/[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ]/.test(text)) return 'pl'
+  const words = text.toLowerCase().match(/[a-z]+/g) ?? []
+
+  if (words.length < 4) return undefined
+
+  return words.some(w => PL_WORDS.has(w)) ? 'pl' : 'en'
+}
+
+const BREAK_EVERY_MS = 45 * 60 * 1000
+
 export const register: Register = (on, options) => {
-  const raw = String(options.background ?? 'crab')
-  const bg: Background = raw === 'stars' || raw === 'dark' ? raw : 'crab'
+  const rawBg = String(options.background ?? 'crab')
+  const bg: Background = rawBg === 'stars' || rawBg === 'dark' ? rawBg : 'crab'
+  const rawLang = String(options.language ?? 'auto')
+  const langMode: 'auto' | Lang = rawLang === 'en' || rawLang === 'pl' ? rawLang : 'auto'
+  const wellbeing = options.wellbeing !== false
+
+  let lang: Lang = langMode === 'auto' ? 'en' : langMode
+  const L = () => LANGS[lang]
 
   // What the last measurement said, kept so no hook has to ask again.
   let pct: number | undefined
@@ -260,30 +269,59 @@ export const register: Register = (on, options) => {
   let usd = 0
   let isCacheWarm: boolean | undefined
   let startedAt = Date.now()
-  let lastTurn = ''
+  let lastTurn: { inK: number; out: number } | undefined
   let tools = 0
   let n = 0
+  let infoIdx = 0
   let shown = ''
   const history: number[] = []
   const warned = new Set<string>()
   let override: Mood | null = null
   let cancelIdle: (() => void) | undefined
   let cancelHappy: (() => void) | undefined
-  let sessionId = ''
   let cancelToolMood: (() => void) | undefined
+  let sessionId = ''
+  let lastBreak = Date.now()
+
+  // A shuffle bag: every line once before any repeats.
+  let bag: string[] = []
+  let bagLang: Lang | '' = ''
+
+  const shuffle = (list: string[]): string[] => {
+    for (let i = list.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1))
+      const tmp = list[i]!
+      list[i] = list[j]!
+      list[j] = tmp
+    }
+
+    return list
+  }
+
+  const nextLine = (): string => {
+    if (bagLang !== lang || bag.length === 0) {
+      const m = L()
+      bag = shuffle([...m.tips, ...m.facts, ...m.it, ...m.fun, ...(wellbeing ? m.wellbeing : [])])
+      bagLang = lang
+    }
+
+    return bag.pop()!
+  }
+
+  const oneOf = (list: string[]): string => list[Math.floor(Math.random() * list.length)]!
 
   const reset = (iso?: string): string => {
     if (iso === undefined) return ''
     const m = Math.round((Date.parse(iso) - Date.now()) / 60000)
 
-    if (m <= 0) return ''
-
-    return m >= 120 ? `, reset za ${Math.round(m / 60)} h` : `, reset za ${m} min`
+    return m <= 0 ? '' : L().fmt.resetIn(m)
   }
 
   const rateName = (kind: string, long: boolean): string => {
-    if (kind === 'five_hour') return long ? 'limitu 5 h' : 'Limit 5 h'
-    if (kind === 'seven_day') return long ? 'limitu 7 dni' : 'Limit 7 dni'
+    const f = L().fmt
+
+    if (kind === 'five_hour') return long ? f.fiveHour : f.fiveHourShort
+    if (kind === 'seven_day') return long ? f.sevenDay : f.sevenDayShort
 
     return kind
   }
@@ -299,24 +337,26 @@ export const register: Register = (on, options) => {
 
   const currentMood = (): Mood => override ?? baseMood()
 
-  // Warnings that hold right now, most serious first: they beat curiosities in the bubble.
+  // Warnings that hold right now, most serious first: they beat everything else in the bubble.
   const activeAlerts = (): string[] => {
+    const f = L().fmt
     const out: string[] = []
     const p = pct ?? 0
 
-    if (p >= 85) out.push(`Kontekst ${p}%. Zrób /compact albo zacznij nową sesję!`)
-    else if (p >= 70) out.push(`Kontekst ${p}% i rośnie. Rozważ /compact.`)
+    if (p >= 85) out.push(f.alert85(p))
+    else if (p >= 70) out.push(f.alert70(p))
     for (const r of rates) {
-      if (r.percentUsed >= 90) out.push(`Zużyłeś ${r.percentUsed}% ${rateName(r.kind, true)}${reset(r.resetsAt)}!`)
-      else if (r.percentUsed >= 75) out.push(`Uwaga: ${r.percentUsed}% ${rateName(r.kind, true)}${reset(r.resetsAt)}.`)
+      if (r.percentUsed >= 90) out.push(f.rateAlert90(r.percentUsed, rateName(r.kind, true), reset(r.resetsAt)))
+      else if (r.percentUsed >= 75) out.push(f.rateAlert75(r.percentUsed, rateName(r.kind, true), reset(r.resetsAt)))
     }
-    if (usd >= 10) out.push(`Szacowany koszt sesji: ≈ $${usd.toFixed(2)}. To tylko szacunek.`)
+    if (usd >= 10) out.push(f.costAlert(usd))
 
     return out
   }
 
   // One-time toasts for thresholds crossed.
   const newToasts = (): string[] => {
+    const f = L().fmt
     const out: string[] = []
     const mark = (key: string, text: string) => {
       if (!warned.has(key)) {
@@ -326,14 +366,14 @@ export const register: Register = (on, options) => {
     }
     const p = pct ?? 0
 
-    if (p >= 85) mark('ctx85', `Kontekst ${p}%. Zrób /compact albo zacznij nową sesję.`)
-    else if (p >= 70) mark('ctx70', `Kontekst ${p}% i rośnie. Rozważ /compact.`)
+    if (p >= 85) mark('ctx85', f.toast85(p))
+    else if (p >= 70) mark('ctx70', f.toast70(p))
     for (const r of rates) {
-      if (r.percentUsed >= 90) mark(`${r.kind}90`, `Zużyłeś ${r.percentUsed}% ${rateName(r.kind, true)}${reset(r.resetsAt)}.`)
-      else if (r.percentUsed >= 75) mark(`${r.kind}75`, `Uwaga: ${r.percentUsed}% ${rateName(r.kind, true)}${reset(r.resetsAt)}.`)
+      if (r.percentUsed >= 90) mark(`${r.kind}90`, f.toastRate90(r.percentUsed, rateName(r.kind, true), reset(r.resetsAt)))
+      else if (r.percentUsed >= 75) mark(`${r.kind}75`, f.toastRate75(r.percentUsed, rateName(r.kind, true), reset(r.resetsAt)))
     }
     for (const t of [5, 10, 25, 50]) {
-      if (usd >= t) mark(`cost${t}`, `Szacowany koszt sesji przekroczył $${t} (to tylko szacunek).`)
+      if (usd >= t) mark(`cost${t}`, f.toastCost(t))
     }
 
     return out
@@ -341,44 +381,45 @@ export const register: Register = (on, options) => {
 
   const trend = (): string | undefined => {
     if (history.length < 2) return undefined
+    const f = L().fmt
     const from = history[Math.max(0, history.length - 4)]!
     const delta = history[history.length - 1]! - from
     const turns = Math.min(3, history.length - 1)
 
-    if (delta >= 3) return `Kontekst rośnie: +${delta}% przez ostatnie ${turns} odp.`
-    if (delta <= -3) return `Kontekst spadł o ${-delta}% (po /compact?)`
+    if (delta >= 3) return f.trendUp(delta, turns)
+    if (delta <= -3) return f.trendDown(-delta)
 
     return undefined
   }
 
   const infoPool = (): string[] => {
+    const f = L().fmt
     const parts: string[] = []
 
     if (tokens !== undefined && pct !== undefined) {
-      parts.push(`Kontekst: ${pct}% (${Math.round(tokens / 1000)}k z ${Math.round(windowSize / 1000)}k tokenów)`)
+      parts.push(f.ctxLine(pct, Math.round(tokens / 1000), Math.round(windowSize / 1000)))
     }
     const t = trend()
 
     if (t !== undefined) parts.push(t)
-    for (const r of rates) parts.push(`${rateName(r.kind, false)}: ${r.percentUsed}%${reset(r.resetsAt)}`)
-    if (usd > 0) parts.push(`Koszt sesji ≈ $${usd.toFixed(2)} (szacunek)`)
-    if (lastTurn !== '') parts.push(lastTurn)
+    for (const r of rates) parts.push(f.rateLine(rateName(r.kind, false), r.percentUsed, reset(r.resetsAt)))
+    if (usd > 0) parts.push(f.costLine(usd))
+    if (lastTurn !== undefined) parts.push(f.lastTurn(lastTurn.inK, lastTurn.out))
 
     // Situational tips.
-    if (isCacheWarm === true) parts.push('Cache promptu ciepły: kolejne pytanie będzie tańsze')
-    if (isCacheWarm === false) parts.push('Cache promptu wygasł: następna odpowiedź kosztuje więcej')
+    if (isCacheWarm === true) parts.push(f.cacheWarm)
+    if (isCacheWarm === false) parts.push(f.cacheCold)
     const minutes = Math.max(1, Math.round((Date.now() - startedAt) / 60000))
 
-    parts.push(`Sesja trwa ${minutes} min`)
-    if (minutes > 90) parts.push('Długa sesja. Jeśli temat się zmienił, nowa rozmowa będzie tańsza.')
-    if (tools > 40) parts.push(`Już ${tools} wywołań narzędzi: ich wyniki zjadają kontekst.`)
-    else if (tools > 0) parts.push(`Wywołań narzędzi w tej sesji: ${tools}`)
+    parts.push(f.sessionMin(minutes))
+    if (minutes > 90) parts.push(f.longSession)
+    if (tools > 40) parts.push(f.manyTools(tools))
+    else if (tools > 0) parts.push(f.someTools(tools))
     const five = rates.find(r => r.kind === 'five_hour')
 
     if (five !== undefined && five.percentUsed >= 50 && five.percentUsed < 75) {
-      parts.push(`Połowa limitu 5 h za Tobą (${five.percentUsed}%)${reset(five.resetsAt)}.`)
+      parts.push(f.halfLimit(five.percentUsed, reset(five.resetsAt)))
     }
-    parts.push(TIPS[n % TIPS.length]!)
 
     return parts
   }
@@ -386,11 +427,36 @@ export const register: Register = (on, options) => {
   const pick = (): string => {
     n += 1
     const alerts = activeAlerts()
-    const info = infoPool()
 
     if (alerts.length > 0 && n % 3 !== 0) return alerts[n % alerts.length]!
 
-    return info[n % info.length]!
+    // A gentle break reminder roughly every 45 minutes.
+    if (wellbeing && Date.now() - lastBreak >= BREAK_EVERY_MS) {
+      lastBreak = Date.now()
+
+      return oneOf(L().breaks)
+    }
+
+    // Alternate real numbers with the library of tips, facts and well-being lines.
+    if (n % 2 === 0) {
+      const info = infoPool()
+      infoIdx += 1
+
+      return info[infoIdx % info.length]!
+    }
+
+    return nextLine()
+  }
+
+  const greeting = (): string => {
+    const hour = new Date().getHours()
+    const g = L().greet
+
+    if (hour < 5 || hour >= 22) return oneOf(g.night)
+    if (hour < 11) return oneOf(g.morning)
+    if (hour < 18) return oneOf(g.day)
+
+    return oneOf(g.evening)
   }
 
   on('session.start', async ($, e, next) => {
@@ -405,6 +471,18 @@ export const register: Register = (on, options) => {
     } catch {
       startedAt = Date.now()
     }
+    lastBreak = Date.now()
+
+    // In auto mode, start in the language the person used last time.
+    if (langMode === 'auto') {
+      try {
+        const saved = await $.store.get('lang')
+
+        if (saved === 'en' || saved === 'pl') lang = saved
+      } catch {
+        // keep the default
+      }
+    }
 
     // Remember which warnings this session already gave, across plugin reloads (a new session starts fresh).
     try {
@@ -418,11 +496,9 @@ export const register: Register = (on, options) => {
       sessionId = ''
     }
 
-    const hour = new Date().getHours()
-    const greeting =
-      hour >= 22 || hour < 6 ? 'Późno już. Pamiętaj o przerwie i śnie.' : hour < 11 ? 'Dzień dobry! Do dzieła.' : hour < 18 ? 'Cześć! Do dzieła.' : 'Dobry wieczór!'
-    shown = greeting
-    await update($, tip, () => greeting)
+    const hello = greeting()
+    shown = hello
+    await update($, tip, () => hello)
 
     let set
     try {
@@ -483,8 +559,27 @@ export const register: Register = (on, options) => {
     cancelIdle?.()
     cancelHappy?.()
     cancelToolMood?.()
+
+    // In auto mode, follow the language of the message just sent.
+    const text = (e as unknown as { text?: string }).text
+
+    if (langMode === 'auto' && typeof text === 'string') {
+      const seen = detect(text)
+
+      if (seen !== undefined && seen !== lang) {
+        lang = seen
+        await $.store.set('lang', seen)
+      }
+    }
+
     override = 'working'
     await update($, moodAtom, () => 'working')
+
+    if (Math.random() < 0.4) {
+      const line = oneOf(L().busy)
+      shown = line
+      await update($, tip, () => line)
+    }
 
     return next(e)
   })
@@ -510,6 +605,12 @@ export const register: Register = (on, options) => {
     if ('isError' in result && result.isError === true) {
       override = 'error'
       await update($, moodAtom, () => 'error')
+
+      if (Math.random() < 0.6) {
+        const line = oneOf(L().oops)
+        shown = line
+        await update($, tip, () => line)
+      }
       cancelToolMood?.()
       const t = $.clock.after(3000, async () => {
         override = 'working'
@@ -526,7 +627,7 @@ export const register: Register = (on, options) => {
 
     if (t !== undefined && t !== null) {
       const input = t.input_tokens + t.cache_read_input_tokens + t.cache_creation_input_tokens
-      lastTurn = `Ostatnia odpowiedź: ${Math.round(input / 1000)}k wejścia, ${t.output_tokens} wyjścia`
+      lastTurn = { inK: Math.round(input / 1000), out: t.output_tokens }
     }
     if (pct !== undefined) {
       history.push(pct)
@@ -536,6 +637,12 @@ export const register: Register = (on, options) => {
     // A short happy hop, then back to the level mood; asleep after five quiet minutes.
     override = 'happy'
     await update($, moodAtom, () => 'happy')
+
+    if (Math.random() < 0.5 && activeAlerts().length === 0) {
+      const line = oneOf(L().done)
+      shown = line
+      await update($, tip, () => line)
+    }
     cancelHappy?.()
     cancelIdle?.()
     cancelToolMood?.()
@@ -547,6 +654,9 @@ export const register: Register = (on, options) => {
     const idle = $.clock.after(5 * 60 * 1000, async () => {
       override = 'sleep'
       await update($, moodAtom, () => 'sleep')
+      const line = oneOf(L().sleepy)
+      shown = line
+      await update($, tip, () => line)
     })
     cancelIdle = () => idle.cancel()
 
@@ -558,29 +668,31 @@ export const register: Register = (on, options) => {
       return next(e)
     }
 
+    const ui = L().ui
     const hidden = await read($, isHidden)
     const { Box, Button, Svg, Text } = $.ui.resolve(e)
 
     if (hidden) {
       return (
         <Box>
-          <Button key="show" label="Pokaż kraba" onPress={() => update($, isHidden, () => false)} />
+          <Button key="show" label={ui.show} onPress={() => update($, isHidden, () => false)} />
         </Box>
       )
     }
 
     const text = await read($, tip)
     const mood = (await read($, moodAtom)) as Mood
+    const shownMood: Mood = mood in MOOD_CSS ? mood : 'calm'
 
     return (
       <Box flexDirection="row" alignItems="center" gap={1}>
-        <Svg source={crabSvg(mood in MOOD_CSS ? mood : 'calm', isNight())} alt={`Pomarańczowy pikselowy krab (${mood})`} width={52} height={48} />
+        <Svg source={crabSvg(shownMood, isNight())} alt={ui.crabAlt(ui.moods[shownMood] ?? shownMood)} width={52} height={48} />
         <Box borderStyle="round" borderColor="#d97757" paddingX={1}>
           <Text>{text}</Text>
         </Box>
         <Button
           key="next"
-          label="Dalej"
+          label={ui.next}
           onPress={() => {
             const message = pick()
             shown = message
@@ -588,7 +700,7 @@ export const register: Register = (on, options) => {
             return update($, tip, () => message)
           }}
         />
-        <Button key="hide" label="Ukryj" onPress={() => update($, isHidden, () => true)} />
+        <Button key="hide" label={ui.hide} onPress={() => update($, isHidden, () => true)} />
       </Box>
     )
   })

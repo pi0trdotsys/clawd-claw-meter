@@ -1,38 +1,194 @@
-# Terminal Night
+<div align="center">
 
-![Pixel crab](icon.svg)
+# 🦀 Claw Meter
 
-Pixelowy, ciemny motyw dla aplikacji Claude w odcieniach pomarańczu, z małym krabem, który mówi.
+**A pixel crab that watches your Claude usage so you don't have to.**
+**Pikselowy krab, który pilnuje Twojego zużycia Claude'a, żebyś nie musiał.**
 
-## Co robi
-- **Motyw:** ciemne brązowo-czarne tło, pomarańczowe akcenty, czcionka mono, ostre rogi wiadomości.
-- **Krab w tle:** przyciemniony, w rogu, żeby nie psuł czytelności.
-- **Pasek nad polem wiadomości:** animowany krab z dymkiem pokazującym zużycie kontekstu, limity, koszt sesji (szacunek), tokeny ostatniej odpowiedzi, stan cache promptu oraz porady i ciekawostki.
-- **Ostrzeżenia:** komunikat, gdy kontekst przekroczy 70% i 85%, limity 75% i 90%, a koszt $5, $10, $25 i $50.
-- **Nastroje kraba:** spokojny, pracuje, szczęśliwy po odpowiedzi, zaniepokojony i w panice przy wysokim zużyciu, śpi po 5 minutach ciszy.
-- **Reakcje na narzędzia:** lupa przy czytaniu, gałąź przy git, ptaszek przy testach, krzywa mina przy błędzie.
-- **Pora dnia:** powitanie na starcie, nocą czapka nocna i przygaszone kolory.
-- **Przyciski:** "Dalej" zmienia informację, "Ukryj" chowa kraba.
-- **Opcja tła:** `background` = `crab`, `stars` albo `dark`.
-- **Lekkie animacje:** tylko przesunięcia i przezroczystość, skokowo, wyłączane przy ograniczeniu ruchu w systemie.
+[English](#english) · [Polski](#polski)
 
-Działa w aplikacji desktopowej. Koszt jest szacunkiem, nie rachunkiem.
+![A pixel crab with a speech bubble showing context usage](assets/hero.svg)
 
-## Instalacja
-W terminalowej sesji Claude Code:
+![License: MIT](https://img.shields.io/badge/license-MIT-orange)
+![Languages: EN + PL](https://img.shields.io/badge/languages-EN%20%2B%20PL-d97757)
+![About 580 lines of crab](https://img.shields.io/badge/crab%20lines-580%2B-ff8a2b)
+
+</div>
+
+---
+
+## English
+
+Ever hit a usage limit in the middle of a task? Or watched your context window quietly fill up until the answers got worse? **Claw Meter** puts a small, animated orange crab above your message box. It talks in a speech bubble, shows you what is going on, and gives you a nudge before things get expensive. It also makes your whole Claude desktop app look like a cosy late-night terminal.
+
+### Why you will like it
+
+- **See your usage at a glance.** Context fill in percent and tokens, your 5-hour and 7-day limits with time to reset, the last reply's size, and an estimated session cost. No commands, no digging.
+- **No more surprises.** The crab warns you at 70% and 85% context, at 75% and 90% of your limits, and as the estimated cost grows. Warnings come once, not on repeat.
+- **Spend fewer tokens.** Practical tips about `/compact`, fresh sessions, `CLAUDE.md`, plan mode, subagents, prompt caching and why long tool output hurts.
+- **Look after yourself.** A gentle break reminder about every 45 minutes, plus eye, posture, hydration, sleep and focus tips written for people who sit at a computer all day.
+- **Get better at your job.** Short, honest advice on debugging, code review, commits, testing, security hygiene and working with other humans.
+- **A character, not a dashboard.** The crab has moods. It works, reads, tests, winces at errors, cheers when a reply is done, panics when context is nearly full, and falls asleep when you leave.
+- **Speaks your language.** English and Polish, and it can follow the language you write in.
+- **Quiet and light.** Simple stepped animations, no polling, no network calls, and a motion-friendly fallback for people who prefer less movement.
+
+### What the crab says
+
+| Situation | Example |
+| --- | --- |
+| Your numbers | `Context: 62% (124k of 200k tokens)` · `5-hour limit: 41%, resets in 98 min` |
+| A trend | `Context is growing: +9% over the last 3 replies` |
+| A warning | `Context 87%. Run /compact or start a fresh session!` |
+| A situational tip | `Prompt cache expired: the next reply costs a bit more` |
+| A break reminder | `About 45 minutes in. A short break now saves an hour of foggy debugging later.` |
+| IT advice | `Change one thing at a time when debugging. Otherwise you will not know what worked.` |
+| Well-being | `Eye break: look at something 20 feet away for 20 seconds.` |
+| A fun fact | `Fun fact: the whole conversation, tool output included, counts toward the context window.` |
+| A little personality | `I am not crabby. I am just well-armoured.` |
+
+There are about **290 lines per language**. Lines come from a shuffle bag, so you see all of them before any repeats.
+
+### The crab's moods
+
+| Mood | When |
+| --- | --- |
+| Calm | Normal use, with the occasional hop |
+| Working | You just sent a message |
+| Reading, git, testing | A search or read, a `git` command, or a test run is in progress |
+| Happy | A reply just finished |
+| Wincing | A tool call failed |
+| Worried / Panicking | Context above 70% / 85% |
+| Asleep | Five quiet minutes |
+| Nightcap | Between 22:00 and 06:00 |
+
+### Install
+
+In a terminal Claude Code session:
+
 ```
 /plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter
 ```
-Z powłoki:
+
+From a shell:
+
 ```
 claude plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter
 ```
-W aplikacji desktopowej: kliknij + obok pola wiadomości, wybierz Plugins, Add marketplace i wpisz `pi0trdotsys/clawd-claw-meter`, potem Add plugin.
 
-## Uwagi
-- To nieoficjalny projekt społecznościowy, niepowiązany z Anthropic. Krab jest oryginalną grafiką pixel art.
-- Koszt pokazywany w dymku to szacunek, nie rachunek.
-- Plik `hooks/make-colors.js` pochodzi z narzędzi Claude Code do tworzenia motywów i nie jest edytowany.
+In the desktop app: click **+** next to the prompt box, choose **Plugins**, **Add marketplace**, enter `pi0trdotsys/clawd-claw-meter`, then **Add plugin**. Run `/reload-plugins` if the crab does not appear straight away.
 
-## Licencja
-MIT, zobacz `LICENSE`.
+### Settings
+
+| Setting | Values | Default | What it does |
+| --- | --- | --- | --- |
+| `background` | `crab`, `stars`, `dark` | `crab` | A dimmed crab and stars, stars only, or a plain dark background |
+| `language` | `auto`, `en`, `pl` | `auto` | `auto` follows the language of your messages |
+| `wellbeing` | `true`, `false` | `true` | Turns break reminders and well-being lines on or off |
+
+The **Next** button shows another line, **Hide** tucks the crab away, and **Show the crab** brings it back.
+
+### Good to know
+
+- **It does not use your tokens.** The crab never calls a model. It only reads the figures your session already has.
+- **It does not send anything anywhere.** No network calls, no analytics. Everything stays on your machine.
+- **Cost is an estimate.** It is calculated locally from list prices. On a subscription it may show nothing at all. Your real bill is the one that counts.
+- **Where it works.** The crab bar is drawn in the Claude desktop app. The colour theme also applies on supported surfaces. The terminal draws no themes.
+- **Well-being lines are general nudges, not medical advice.** If something hurts for long, see a professional.
+- **Not affiliated with Anthropic.** This is an unofficial community project, and the crab is original pixel art.
+
+### Make it yours
+
+All the words live in one file: [`hooks/messages.js`](hooks/messages.js). Add a line to a list, or add a whole new language next to `en` and `pl`. Pull requests with new lines (especially new languages) are welcome.
+
+### License
+
+MIT. See [LICENSE](LICENSE).
+
+---
+
+## Polski
+
+Zdarzyło Ci się trafić na limit w połowie zadania? Albo patrzeć, jak okno kontekstu po cichu się zapełnia, aż odpowiedzi robią się gorsze? **Claw Meter** stawia nad polem wiadomości małego, animowanego, pomarańczowego kraba. Mówi w dymku, pokazuje, co się dzieje, i szturcha Cię, zanim zrobi się drogo. Przy okazji zamienia całą aplikację desktopową Claude w przytulny, nocny terminal.
+
+### Dlaczego Ci się spodoba
+
+- **Zużycie jednym rzutem oka.** Zapełnienie kontekstu w procentach i tokenach, limity 5-godzinny i 7-dniowy z czasem do resetu, rozmiar ostatniej odpowiedzi i szacowany koszt sesji. Bez komend i szukania.
+- **Koniec niespodzianek.** Krab ostrzega przy 70% i 85% kontekstu, przy 75% i 90% limitów oraz gdy rośnie szacowany koszt. Ostrzeżenia pojawiają się raz, nie w kółko.
+- **Mniej tokenów.** Praktyczne wskazówki o `/compact`, świeżych sesjach, `CLAUDE.md`, trybie planu, subagentach, cache promptów i o tym, dlaczego długie wyniki narzędzi szkodzą.
+- **Dbaj o siebie.** Delikatne przypomnienie o przerwie mniej więcej co 45 minut oraz porady o oczach, postawie, nawodnieniu, śnie i skupieniu, pisane dla ludzi siedzących cały dzień przy komputerze.
+- **Bądź lepszy w tym, co robisz.** Krótkie, uczciwe rady o debugowaniu, code review, commitach, testach, higienie bezpieczeństwa i pracy z innymi ludźmi.
+- **Postać, a nie dashboard.** Krab ma nastroje. Pracuje, czyta, testuje, krzywi się przy błędach, cieszy się z gotowej odpowiedzi, panikuje przy prawie pełnym kontekście i zasypia, gdy odejdziesz.
+- **Mówi w Twoim języku.** Po polsku i po angielsku, a może też iść za językiem, w którym piszesz.
+- **Cichy i lekki.** Proste, skokowe animacje, bez odpytywania, bez połączeń sieciowych, z łagodniejszym trybem dla osób, które wolą mniej ruchu.
+
+### Co mówi krab
+
+| Sytuacja | Przykład |
+| --- | --- |
+| Twoje liczby | `Kontekst: 62% (124k z 200k tokenów)` · `Limit 5 h: 41%, reset za 98 min` |
+| Trend | `Kontekst rośnie: +9% przez ostatnie 3 odp.` |
+| Ostrzeżenie | `Kontekst 87%. Zrób /compact albo zacznij nową sesję!` |
+| Wskazówka sytuacyjna | `Cache promptu wygasł: następna odpowiedź kosztuje trochę więcej` |
+| Przypomnienie o przerwie | `Około 45 minut za Tobą. Krótka przerwa teraz oszczędzi godzinę mglistego debugowania.` |
+| Rada dla IT | `Zmieniaj jedną rzecz naraz. Inaczej nie będziesz wiedzieć, co zadziałało.` |
+| Dobrostan | `Przerwa dla oczu: spójrz na coś oddalonego o 6 metrów przez 20 sekund.` |
+| Ciekawostka | `Ciekawostka: do okna kontekstu wlicza się cała rozmowa, razem z wynikami narzędzi.` |
+| Odrobina charakteru | `Nie jestem marudny. Jestem po prostu dobrze opancerzony.` |
+
+Jest około **290 linii na język**. Linie pochodzą z worka losowania, więc zobaczysz wszystkie, zanim którakolwiek się powtórzy.
+
+### Nastroje kraba
+
+| Nastrój | Kiedy |
+| --- | --- |
+| Spokojny | Zwykła praca, od czasu do czasu podskok |
+| Pracuje | Właśnie wysłałeś wiadomość |
+| Czyta, git, testuje | Trwa wyszukiwanie lub czytanie, komenda `git` albo uruchomienie testów |
+| Szczęśliwy | Odpowiedź właśnie się skończyła |
+| Krzywi się | Wywołanie narzędzia się nie powiodło |
+| Zaniepokojony / w panice | Kontekst powyżej 70% / 85% |
+| Śpi | Pięć spokojnych minut |
+| Czapka nocna | Między 22:00 a 6:00 |
+
+### Instalacja
+
+W terminalowej sesji Claude Code:
+
+```
+/plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter
+```
+
+Z powłoki:
+
+```
+claude plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter
+```
+
+W aplikacji desktopowej: kliknij **+** obok pola wiadomości, wybierz **Plugins**, **Add marketplace**, wpisz `pi0trdotsys/clawd-claw-meter`, potem **Add plugin**. Jeśli krab nie pojawi się od razu, wpisz `/reload-plugins`.
+
+### Ustawienia
+
+| Ustawienie | Wartości | Domyślnie | Co robi |
+| --- | --- | --- | --- |
+| `background` | `crab`, `stars`, `dark` | `crab` | Przyciemniony krab i gwiazdy, same gwiazdy albo zwykłe ciemne tło |
+| `language` | `auto`, `en`, `pl` | `auto` | `auto` idzie za językiem Twoich wiadomości |
+| `wellbeing` | `true`, `false` | `true` | Włącza i wyłącza przypomnienia o przerwach oraz linie o dobrostanie |
+
+Przycisk **Dalej** pokazuje kolejną linię, **Ukryj** chowa kraba, a **Pokaż kraba** go przywraca.
+
+### Warto wiedzieć
+
+- **Nie zużywa Twoich tokenów.** Krab nigdy nie wywołuje modelu. Czyta tylko liczby, które sesja już ma.
+- **Niczego nigdzie nie wysyła.** Żadnych połączeń sieciowych ani analityki. Wszystko zostaje na Twoim komputerze.
+- **Koszt to szacunek.** Liczony lokalnie według cen katalogowych. Na subskrypcji może nie pokazywać nic. Liczy się Twój prawdziwy rachunek.
+- **Gdzie działa.** Pasek z krabem jest rysowany w aplikacji desktopowej Claude. Motyw kolorystyczny działa też na obsługiwanych powierzchniach. Terminal nie rysuje motywów.
+- **Linie o dobrostanie to ogólne wskazówki, nie porady medyczne.** Jeśli coś długo boli, zajrzyj do specjalisty.
+- **Bez związku z Anthropic.** To nieoficjalny projekt społecznościowy, a krab jest oryginalną grafiką pixel art.
+
+### Dopasuj do siebie
+
+Wszystkie teksty są w jednym pliku: [`hooks/messages.js`](hooks/messages.js). Dodaj linię do listy albo cały nowy język obok `en` i `pl`. Pull requesty z nowymi liniami (zwłaszcza nowymi językami) są mile widziane.
+
+### Licencja
+
+MIT. Zobacz [LICENSE](LICENSE).

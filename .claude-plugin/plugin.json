@@ -1,15 +1,28 @@
 {
   "name": "terminal-night",
-  "version": "0.6.0",
-  "description": "Pixelowy ciemny motyw w pomarańczach z animowanym krabem nad polem wiadomości. Dymek pokazuje zużycie tokenów, limity, szacunkowy koszt i porady, a ostrzeżenia pojawiają się, gdy zużycie rośnie. Krab zmienia nastrój w zależności od zużycia i pracy.",
+  "version": "0.7.0",
+  "description": "Pixel-art orange theme with a talking pixel crab: live token usage, limits, cost estimates, tips and gentle well-being nudges. English and Polish. / Pixelowy motyw w pomarańczach z gadającym krabem: tokeny, limity, koszt, porady i dbanie o siebie. Po angielsku i po polsku.",
   "types": "./types/index.d.ts",
   "userConfig": {
     "background": {
       "type": "string",
-      "title": "Tło",
-      "description": "crab: przyciemniony krab i gwiazdki, stars: same gwiazdki, dark: jednolite ciemne tło",
+      "title": "Background / Tło",
+      "description": "crab: dimmed crab and stars, stars: stars only, dark: plain dark",
       "options": ["crab", "stars", "dark"],
       "default": "crab"
+    },
+    "language": {
+      "type": "string",
+      "title": "Language / Język",
+      "description": "auto follows the language of your messages, en: English, pl: Polski",
+      "options": ["auto", "en", "pl"],
+      "default": "auto"
+    },
+    "wellbeing": {
+      "type": "boolean",
+      "title": "Well-being tips / Dbanie o siebie",
+      "description": "Gentle break reminders and well-being lines in the bubble",
+      "default": true
     }
   }
 }
