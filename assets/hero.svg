@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 220" width="720" height="220" shape-rendering="crispEdges" role="img" aria-label="Pixel crab with a speech bubble showing context usage">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 220" width="760" height="220" shape-rendering="crispEdges" role="img" aria-label="Pixel crab with a speech bubble showing context usage">
 <style>
 .crab{animation:bob .8s steps(1) infinite}
 @keyframes bob{50%{transform:translateY(6px)}}
@@ -11,14 +11,13 @@
 @media (prefers-reduced-motion:reduce){.crab,.cl,.cr,.eye{animation:none}}
 text{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 </style>
-<rect width="720" height="220" rx="14" fill="#14100c"/>
-<rect x="2" y="2" width="716" height="216" rx="12" fill="none" stroke="#2e241b" stroke-width="2"/>
+<rect width="760" height="220" rx="14" fill="#14100c"/>
+<rect x="2" y="2" width="756" height="216" rx="12" fill="none" stroke="#2e241b" stroke-width="2"/>
 <g transform="translate(60,52)"><g class="crab"><rect x="0" y="0" width="12" height="12" fill="#d97757" class="cl"/><rect x="12" y="0" width="12" height="12" fill="#d97757" class="cl"/><rect x="108" y="0" width="12" height="12" fill="#d97757" class="cr"/><rect x="120" y="0" width="12" height="12" fill="#d97757" class="cr"/><rect x="0" y="12" width="12" height="12" fill="#d97757" class="cl"/><rect x="12" y="12" width="12" height="12" fill="#d97757" class="cl"/><rect x="108" y="12" width="12" height="12" fill="#d97757" class="cr"/><rect x="120" y="12" width="12" height="12" fill="#d97757" class="cr"/><rect x="0" y="24" width="12" height="12" fill="#d97757"/><rect x="12" y="24" width="12" height="12" fill="#d97757"/><rect x="24" y="24" width="12" height="12" fill="#d97757"/><rect x="36" y="24" width="12" height="12" fill="#d97757"/><rect x="48" y="24" width="12" height="12" fill="#d97757"/><rect x="60" y="24" width="12" height="12" fill="#d97757"/><rect x="72" y="24" width="12" height="12" fill="#d97757"/><rect x="84" y="24" width="12" height="12" fill="#d97757"/><rect x="96" y="24" width="12" height="12" fill="#d97757"/><rect x="108" y="24" width="12" height="12" fill="#d97757"/><rect x="120" y="24" width="12" height="12" fill="#d97757"/><rect x="12" y="36" width="12" height="12" fill="#d97757"/><rect x="24" y="36" width="12" height="12" fill="#d97757"/><rect x="36" y="36" width="12" height="12" fill="#d97757"/><rect x="48" y="36" width="12" height="12" fill="#d97757"/><rect x="60" y="36" width="12" height="12" fill="#d97757"/><rect x="72" y="36" width="12" height="12" fill="#d97757"/><rect x="84" y="36" width="12" height="12" fill="#d97757"/><rect x="96" y="36" width="12" height="12" fill="#d97757"/><rect x="108" y="36" width="12" height="12" fill="#d97757"/><rect x="12" y="48" width="12" height="12" fill="#d97757"/><rect x="24" y="48" width="12" height="12" fill="#14100c" class="eye"/><rect x="36" y="48" width="12" height="12" fill="#d97757"/><rect x="48" y="48" width="12" height="12" fill="#d97757"/><rect x="60" y="48" width="12" height="12" fill="#d97757"/><rect x="72" y="48" width="12" height="12" fill="#d97757"/><rect x="84" y="48" width="12" height="12" fill="#d97757"/><rect x="96" y="48" width="12" height="12" fill="#14100c" class="eye"/><rect x="108" y="48" width="12" height="12" fill="#d97757"/><rect x="12" y="60" width="12" height="12" fill="#d97757"/><rect x="24" y="60" width="12" height="12" fill="#d97757"/><rect x="36" y="60" width="12" height="12" fill="#d97757"/><rect x="48" y="60" width="12" height="12" fill="#d97757"/><rect x="60" y="60" width="12" height="12" fill="#d97757"/><rect x="72" y="60" width="12" height="12" fill="#d97757"/><rect x="84" y="60" width="12" height="12" fill="#d97757"/><rect x="96" y="60" width="12" height="12" fill="#d97757"/><rect x="108" y="60" width="12" height="12" fill="#d97757"/><rect x="24" y="72" width="12" height="12" fill="#a8492e"/><rect x="36" y="72" width="12" height="12" fill="#a8492e"/><rect x="48" y="72" width="12" height="12" fill="#a8492e"/><rect x="60" y="72" width="12" height="12" fill="#a8492e"/><rect x="72" y="72" width="12" height="12" fill="#a8492e"/><rect x="84" y="72" width="12" height="12" fill="#a8492e"/><rect x="96" y="72" width="12" height="12" fill="#a8492e"/><rect x="12" y="84" width="12" height="12" fill="#a8492e"/><rect x="36" y="84" width="12" height="12" fill="#a8492e"/><rect x="84" y="84" width="12" height="12" fill="#a8492e"/><rect x="108" y="84" width="12" height="12" fill="#a8492e"/></g></g>
-<rect x="250" y="52" width="410" height="116" rx="0" fill="#251d16" stroke="#d97757" stroke-width="3"/>
-<path d="M250 100 L226 110 L250 120 Z" fill="#251d16" stroke="#d97757" stroke-width="3" stroke-linejoin="miter"/>
-<rect x="247" y="102" width="6" height="16" fill="#251d16"/>
-<text x="274" y="92" font-size="20" fill="#fbe9d6">Context: 62% (124k of 200k tokens)</text>
-<text x="274" y="122" font-size="16" fill="#d9bfa5">Context is growing: +9% over the last 3 replies</text>
-<text x="274" y="150" font-size="14" fill="#b09879">Tip: /compact trims context and saves tokens.</text>
-<rect x="274" y="178" width="0" height="0"/>
+<rect x="250" y="52" width="480" height="116" fill="#251d16" stroke="#d97757" stroke-width="3"/>
+<path d="M251 96 L226 110 L251 124" fill="#251d16" stroke="#d97757" stroke-width="3" stroke-linejoin="miter"/>
+<rect x="249" y="98" width="4" height="24" fill="#251d16"/>
+<text x="278" y="94" font-size="20" fill="#fbe9d6">Context: 62% (124k of 200k tokens)</text>
+<text x="278" y="124" font-size="14" fill="#d9bfa5">Context is growing: +9% over the last 3 replies</text>
+<text x="278" y="150" font-size="13" fill="#b09879">Tip: /compact trims context and saves tokens.</text>
 </svg>
