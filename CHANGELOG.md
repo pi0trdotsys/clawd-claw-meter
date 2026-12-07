@@ -1,0 +1,30 @@
+# Changelog
+
+## 0.6.0
+- Krab reaguje na narzędzia: czyta (lupa) przy Read, Grep, Glob i wyszukiwaniu, gałąź przy git i gh, ptaszek przy testach, tsc i lint.
+- Krab krzywi się przez 3 s, gdy narzędzie zwróci błąd.
+- Pora dnia: powitanie na starcie sesji, a od 22:00 do 6:00 krab ma czapkę nocną i przygaszone kolory.
+- Kolory kodu: motyw kodu `gruvbox-dark-medium` pasujący do pomarańczy.
+- Ostrzeżenia zapamiętane dla sesji: po przeładowaniu wtyczki nie powtarzają się, a nowa sesja zaczyna od zera.
+
+## 0.5.0
+- Alerty mają priorytet w dymku, gdy kontekst, limity lub koszt są wysokie.
+- Przyciski "Dalej" (następna informacja) i "Ukryj" / "Pokaż kraba".
+- Trend zużycia kontekstu ("+8% przez ostatnie 3 odp.").
+- Podpowiedzi zależne od sytuacji: wygasły cache, długa sesja, dużo wywołań narzędzi, połowa limitu 5 h.
+- Nastroje kraba: spokojny, pracuje, szczęśliwy, zaniepokojony, w panice, śpi.
+- Reakcje na zdarzenia: praca po wysłaniu wiadomości, radość po odpowiedzi, sen po 5 minutach ciszy.
+- Opcja `background`: crab, stars albo dark.
+- Mniej odpytywania: dane biorę z zdarzenia pomiaru zamiast pytać o zużycie przy każdej odpowiedzi.
+
+## 0.4.1
+- Opis, README i ikona.
+
+## 0.4.0
+- Dymek z informacjami o tokenach, limitach i koszcie oraz ostrzeżenia.
+
+## 0.3.x
+- Pasek z krabem nad polem wiadomości i szybsze animacje.
+
+## 0.2.0
+- Pixel-artowy motyw w pomarańczach.

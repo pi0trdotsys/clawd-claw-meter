@@ -1,0 +1,5 @@
+{
+  "name": "clawd-claw-meter",
+  "owner": { "name": "pi0trdotsys" },
+  "plugins": [{ "name": "terminal-night", "source": "./" }]
+}

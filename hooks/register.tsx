@@ -1,0 +1,595 @@
+import { atom, read, update } from 'claude-code'
+import type { Register, SessionRateLimit, ThemeSetArgs, TurnUsage } from 'claude-code'
+
+import { makeColors } from './make-colors.js'
+
+// Orange phosphor on dark brown-black, with a little pixel crab that talks.
+const { theme, problems } = makeColors({
+  label: 'Pixel Orange',
+  only: 'dark',
+  roles: { accent: '#ff8a2b', danger: '#ff5252', success: '#7ed957', warning: '#ffc233', pro: '#c08bff' },
+  codeTheme: { dark: 'gruvbox-dark-medium' },
+  dark: {
+    gray: {
+      anchors: {
+        'surface-0': '#14100c',
+        'surface-1': '#1c1611',
+        'surface-2': '#251d16',
+        'surface-3': '#2e241b',
+        'text-primary': '#fbe9d6',
+        'text-secondary': '#d9bfa5',
+        'text-muted': '#b09879',
+      },
+    },
+  },
+})
+
+// ---------- sprite ----------
+
+// X body, S shade, E eye, . empty.
+const SPRITE = [
+  'XX.......XX',
+  'XX.......XX',
+  'XXXXXXXXXXX',
+  '.XXXXXXXXX.',
+  '.XEXXXXXEX.',
+  '.XXXXXXXXX.',
+  '..SSSSSSS..',
+  '.S.S...S.S.',
+]
+const PALETTE: Record<string, string> = { X: '#d97757', S: '#a8492e', E: '#14100c' }
+
+const cls = (c: string, x: number, y: number): string => {
+  if (c === 'E') return ' class="eye"'
+  if (y <= 1 && x <= 1) return ' class="clawL"'
+  if (y <= 1 && x >= 9) return ' class="clawR"'
+  if (y === 7) return x % 4 === 1 ? ' class="legA"' : ' class="legB"'
+  return ''
+}
+
+const sprite = (isClosed: boolean): string =>
+  SPRITE.flatMap((row, y) =>
+    [...row].flatMap((c, x) => {
+      if (c === '.') return []
+      if (c === 'E' && isClosed) {
+        return [
+          `<rect x="${x}" y="${y}" width="1" height="1" fill="${PALETTE.X}"/>`,
+          `<rect x="${x}" y="${y + 0.5}" width="1" height=".35" fill="${PALETTE.E}"/>`,
+        ]
+      }
+
+      return [`<rect x="${x}" y="${y}" width="1" height="1" fill="${PALETTE[c]}"${cls(c, x, y)}/>`]
+    }),
+  ).join('')
+
+// ---------- moods ----------
+
+type Mood = 'calm' | 'working' | 'happy' | 'worried' | 'panic' | 'sleep' | 'reading' | 'git' | 'testing' | 'error'
+
+const ALL_CLASSES = '.hop,.side,.crab,.clawL,.clawR,.legA,.legB,.eye,.b1,.b2,.dots,.zz,.drop,.sp,.bang,.lens,.branch,.chk,.xx'
+
+const COMMON_CSS = `
+.legA{animation:la .25s steps(1) infinite}
+.legB{animation:lb .25s steps(1) infinite}
+@keyframes la{50%{opacity:0}}
+@keyframes lb{0%{opacity:0}50%{opacity:1}}
+.clawL{animation:wl .5s steps(1) infinite}
+.clawR{animation:wr .5s steps(1) infinite}
+@keyframes wl{50%{transform:translateY(-1px)}}
+@keyframes wr{0%{transform:translateY(-1px)}50%{transform:translateY(0)}}
+.crab{animation:bob .4s steps(1) infinite}
+@keyframes bob{50%{transform:translateY(.5px)}}
+.eye{animation:blink 3s steps(1) infinite}
+@keyframes blink{90%{opacity:0}95%{opacity:1}}
+@keyframes rise{0%{transform:translateY(0);opacity:0}20%{opacity:.8}100%{transform:translateY(-4px);opacity:0}}
+@keyframes tw{50%{opacity:.1}}
+@media (prefers-reduced-motion:reduce){${ALL_CLASSES}{animation:none}}`
+
+const MOOD_CSS: Record<Mood, string> = {
+  calm: `
+.hop{animation:hop 3s steps(1) infinite}
+@keyframes hop{0%{transform:translateY(0)}8%{transform:translateY(-2px)}16%{transform:translateY(-3px)}24%{transform:translateY(-2px)}32%{transform:translateY(0)}100%{transform:translateY(0)}}
+.side{animation:side 1.6s steps(1) infinite}
+@keyframes side{0%{transform:translateX(0)}25%{transform:translateX(-.5px)}50%{transform:translateX(0)}75%{transform:translateX(.5px)}}
+.b1{animation:rise 2.4s steps(6) infinite}
+.b2{animation:rise 2.4s steps(6) 1.2s infinite}`,
+  working: `
+.crab{animation:bob .2s steps(1) infinite}
+.clawL{animation:wl .2s steps(1) infinite}
+.clawR{animation:wr .2s steps(1) infinite}
+.legA{animation:la .15s steps(1) infinite}
+.legB{animation:lb .15s steps(1) infinite}
+.dots{animation:tw .9s steps(1) infinite}`,
+  happy: `
+.hop{animation:hop2 .8s steps(1) infinite}
+@keyframes hop2{0%{transform:translateY(0)}25%{transform:translateY(-2px)}50%{transform:translateY(-3px)}75%{transform:translateY(-1px)}}
+.clawL{animation:wl .25s steps(1) infinite}
+.clawR{animation:wr .25s steps(1) infinite}
+.sp{animation:tw .5s steps(1) infinite}`,
+  worried: `
+.side{animation:shake .6s steps(1) infinite}
+@keyframes shake{0%{transform:translateX(0)}50%{transform:translateX(-.3px)}}
+.clawL,.clawR{animation:none}
+.drop{animation:fall 1.2s steps(4) infinite}
+@keyframes fall{0%{transform:translateY(0);opacity:1}100%{transform:translateY(3px);opacity:0}}`,
+  panic: `
+.side{animation:shake2 .15s steps(1) infinite}
+@keyframes shake2{0%{transform:translateX(-.5px)}50%{transform:translateX(.5px)}}
+.clawL{animation:wl .15s steps(1) infinite}
+.clawR{animation:wr .15s steps(1) infinite}
+.legA{animation:la .1s steps(1) infinite}
+.legB{animation:lb .1s steps(1) infinite}
+.bang{animation:tw .4s steps(1) infinite}`,
+  sleep: `
+.legA,.legB,.clawL,.clawR,.eye{animation:none}
+.crab{animation:bob 2s steps(1) infinite}
+.zz{animation:rise 3s steps(6) infinite}`,
+  reading: `
+.crab{animation:bob .6s steps(1) infinite}
+.lens{animation:scan 1.6s steps(4) infinite alternate}
+@keyframes scan{from{transform:translateX(0)}to{transform:translateX(-5px)}}`,
+  git: `
+.crab{animation:bob .3s steps(1) infinite}
+.branch{animation:tw .7s steps(1) infinite}`,
+  testing: `
+.crab{animation:bob .25s steps(1) infinite}
+.chk{animation:tw .6s steps(1) infinite}`,
+  error: `
+.side{animation:shake2 .2s steps(1) infinite}
+@keyframes shake2{0%{transform:translateX(-.4px)}50%{transform:translateX(.4px)}}
+.clawL,.clawR{animation:none}
+.xx{animation:tw .5s steps(1) infinite}
+.drop{animation:fall 1s steps(4) infinite}
+@keyframes fall{0%{transform:translateY(0);opacity:1}100%{transform:translateY(3px);opacity:0}}`,
+}
+
+const MOOD_SHAPES: Record<Mood, string> = {
+  calm: `<rect class="b1" x="11" y="1" width="1" height="1" fill="#ffb066"/><rect class="b2" x="-1" y="2" width="1" height="1" fill="#ffb066"/>`,
+  working: `<g class="dots" fill="#ffb066"><rect x="7" y="-2" width="1" height="1"/><rect x="9" y="-2" width="1" height="1"/><rect x="11" y="-2" width="1" height="1"/></g>`,
+  happy: `<g class="sp" fill="#ffd166"><rect x="-1" y="-1" width="1" height="1"/><rect x="11" y="-2" width="1" height="1"/><rect x="5" y="-3" width="1" height="1"/></g>`,
+  worried: `<rect class="drop" x="10" y="3" width="1" height="1" fill="#6ec1ff"/>`,
+  panic: `<g class="bang" fill="#ff5252"><rect x="5" y="-3" width="1" height="2"/><rect x="5" y="0" width="1" height="1"/></g>`,
+  sleep: `<g class="zz" fill="#9db4ff"><rect x="9" y="-2" width="3" height="1"/><rect x="10" y="-1" width="1" height="1"/><rect x="9" y="0" width="3" height="1"/></g>`,
+  reading: `<g class="lens"><rect x="9" y="-2" width="2" height="2" fill="none" stroke="#ffd166" stroke-width=".5"/><rect x="11" y="0" width="1" height="1" fill="#ffd166"/></g>`,
+  git: `<g class="branch" fill="#7ed957"><rect x="8" y="-3" width="1" height="1"/><rect x="8" y="-1" width="1" height="1"/><rect x="10" y="-2" width="1" height="1"/><rect x="8" y="-2" width="1" height="1"/><rect x="9" y="-2" width="1" height="1"/></g>`,
+  testing: `<g class="chk" fill="#7ed957"><rect x="8" y="-1" width="1" height="1"/><rect x="9" y="0" width="1" height="1"/><rect x="10" y="-1" width="1" height="1"/><rect x="11" y="-2" width="1" height="1"/></g>`,
+  error: `<g class="xx" fill="#ff5252"><rect x="9" y="-3" width="1" height="1"/><rect x="11" y="-3" width="1" height="1"/><rect x="10" y="-2" width="1" height="1"/><rect x="9" y="-1" width="1" height="1"/><rect x="11" y="-1" width="1" height="1"/></g><rect class="drop" x="10" y="3" width="1" height="1" fill="#6ec1ff"/>`,
+}
+
+// 8. A nightcap and a dimmer crab late in the evening.
+const NIGHTCAP = `<g fill="#5b6ee1"><rect x="3" y="1" width="4" height="1"/><rect x="4" y="0" width="3" height="1"/><rect x="6" y="-1" width="1" height="1" fill="#e8ecff"/></g>`
+
+const isNight = (): boolean => {
+  const h = new Date().getHours()
+
+  return h >= 22 || h < 6
+}
+
+const crabCache = new Map<string, string>()
+
+const crabSvg = (mood: Mood, night: boolean): string => {
+  const key = `${mood}${night ? '-night' : ''}`
+  const cached = crabCache.get(key)
+
+  if (cached !== undefined) return cached
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -3 13 12" shape-rendering="crispEdges"${night ? ' opacity=".8"' : ''}><style>${COMMON_CSS}${MOOD_CSS[mood]}</style>${MOOD_SHAPES[mood]}<g transform="translate(0,1)"><g class="hop"><g class="side"><g class="crab">${sprite(mood === 'sleep')}${night ? NIGHTCAP : ''}</g></g></g></g></svg>`
+  crabCache.set(key, svg)
+
+  return svg
+}
+
+// ---------- backdrop ----------
+
+type Background = 'crab' | 'stars' | 'dark'
+
+const STARS = [
+  [12, 10], [40, 22], [76, 8], [104, 30], [138, 14], [150, 44], [22, 58], [60, 70], [118, 62], [90, 48],
+]
+  .map(([x, y], i) => `<rect x="${x}" y="${y}" width="1" height="1" fill="#ffb066" opacity=".5" class="s s${i % 3}"/>`)
+  .join('')
+
+const sceneFor = (bg: Background): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+<style>
+.s{opacity:.3;animation:tw 6s steps(2) infinite}
+.s1{animation-delay:1.3s}
+.s2{animation-delay:2.6s}
+@keyframes tw{50%{opacity:.15}}
+.walk{animation:walk 8s steps(16) infinite alternate}
+@keyframes walk{from{transform:translateX(-16px)}to{transform:translateX(0)}}
+.crab{animation:bob .8s steps(1) infinite}
+@keyframes bob{50%{transform:translateY(.6px)}}
+.clawL{animation:wl .8s steps(1) infinite}
+.clawR{animation:wr .8s steps(1) infinite}
+@keyframes wl{50%{transform:translateY(-1px)}}
+@keyframes wr{0%{transform:translateY(-1px)}50%{transform:translateY(0)}}
+.legA{animation:la .4s steps(1) infinite}
+.legB{animation:lb .4s steps(1) infinite}
+@keyframes la{50%{opacity:0}}
+@keyframes lb{0%{opacity:0}50%{opacity:1}}
+.eye{animation:blink 5s steps(1) infinite}
+@keyframes blink{94%{opacity:0}97%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.s,.walk,.crab,.clawL,.clawR,.legA,.legB,.eye{animation:none}}
+</style>
+<rect width="160" height="90" fill="#14100c"/>
+${STARS}
+<rect x="0" y="86" width="160" height="4" fill="#1c1611"/>
+${bg === 'crab' ? `<g class="walk" opacity=".3"><svg x="126" y="4" width="28" height="20" viewBox="0 0 11 8" preserveAspectRatio="xMaxYMin meet" overflow="visible"><g class="crab">${sprite(false)}</g></svg></g>` : ''}
+</svg>`
+
+// ---------- state ----------
+
+const tip = atom({ plugin: 'terminal-night', key: 'tip' } as const, 'Cześć! Pokażę tu zużycie kontekstu, limity i wskazówki.')
+const isHidden = atom({ plugin: 'terminal-night', key: 'isHidden' } as const, false)
+const moodAtom = atom({ plugin: 'terminal-night', key: 'mood' } as const, 'calm')
+
+const TIPS = [
+  'Długa rozmowa? /compact skraca kontekst i oszczędza tokeny.',
+  'Nowy, niezwiązany temat? Zacznij nową sesję zamiast ciągnąć starą.',
+  'CLAUDE.md w projekcie oszczędza tłumaczenie tego samego za każdym razem.',
+  'Duże zadania najpierw w trybie planu, potem wykonanie.',
+  'Wyłącz nieużywane MCP i pluginy, każdy zjada część kontekstu.',
+  'Ciekawostka: cache promptów czyta powtarzany kontekst taniej niż świeże tokeny.',
+  'Ciekawostka: długie wyniki narzędzi (logi, duże pliki) najszybciej pożerają kontekst.',
+  'Ciekawostka: przerwa dłuższa niż kilka minut wygasza cache, więc kolejna odpowiedź kosztuje więcej.',
+  'Podpowiedź: proś o konkretne pliki i zakresy zamiast "przejrzyj całe repo".',
+  'Podpowiedź: proste zadania (czytanie, szukanie) możesz zlecać mniejszemu modelowi.',
+]
+
+const styleFor = (bg: Background): ThemeSetArgs => ({
+  colors: theme,
+  overrideColorScheme: 'dark',
+  backdrop: bg === 'dark' ? { color: '#0b0805' } : { scene: 'pixel-crab', glass: { blur: 0, tint: '#14100c', opacity: 0.6 } },
+  style: {
+    Text: { fontFamily: ['mono'], fontSize: 14, lineHeight: 22 },
+    Heading: { fontFamily: ['mono'], color: '#ff8a2b' },
+    UserMessage: { backgroundColor: '#251d16', borderColor: '#ff8a2b', borderWidth: 2, radius: 0, padding: 12 },
+    AssistantMessage: { radius: 0 },
+    ToolUse: { fontFamily: ['mono'] },
+  },
+})
+
+export const register: Register = (on, options) => {
+  const raw = String(options.background ?? 'crab')
+  const bg: Background = raw === 'stars' || raw === 'dark' ? raw : 'crab'
+
+  // What the last measurement said, kept so no hook has to ask again.
+  let pct: number | undefined
+  let tokens: number | undefined
+  let windowSize = 0
+  let rates: readonly SessionRateLimit[] = []
+  let usd = 0
+  let isCacheWarm: boolean | undefined
+  let startedAt = Date.now()
+  let lastTurn = ''
+  let tools = 0
+  let n = 0
+  let shown = ''
+  const history: number[] = []
+  const warned = new Set<string>()
+  let override: Mood | null = null
+  let cancelIdle: (() => void) | undefined
+  let cancelHappy: (() => void) | undefined
+  let sessionId = ''
+  let cancelToolMood: (() => void) | undefined
+
+  const reset = (iso?: string): string => {
+    if (iso === undefined) return ''
+    const m = Math.round((Date.parse(iso) - Date.now()) / 60000)
+
+    if (m <= 0) return ''
+
+    return m >= 120 ? `, reset za ${Math.round(m / 60)} h` : `, reset za ${m} min`
+  }
+
+  const rateName = (kind: string, long: boolean): string => {
+    if (kind === 'five_hour') return long ? 'limitu 5 h' : 'Limit 5 h'
+    if (kind === 'seven_day') return long ? 'limitu 7 dni' : 'Limit 7 dni'
+
+    return kind
+  }
+
+  const baseMood = (): Mood => {
+    const p = pct ?? 0
+
+    if (p >= 85) return 'panic'
+    if (p >= 70) return 'worried'
+
+    return 'calm'
+  }
+
+  const currentMood = (): Mood => override ?? baseMood()
+
+  // Warnings that hold right now, most serious first: they beat curiosities in the bubble.
+  const activeAlerts = (): string[] => {
+    const out: string[] = []
+    const p = pct ?? 0
+
+    if (p >= 85) out.push(`Kontekst ${p}%. Zrób /compact albo zacznij nową sesję!`)
+    else if (p >= 70) out.push(`Kontekst ${p}% i rośnie. Rozważ /compact.`)
+    for (const r of rates) {
+      if (r.percentUsed >= 90) out.push(`Zużyłeś ${r.percentUsed}% ${rateName(r.kind, true)}${reset(r.resetsAt)}!`)
+      else if (r.percentUsed >= 75) out.push(`Uwaga: ${r.percentUsed}% ${rateName(r.kind, true)}${reset(r.resetsAt)}.`)
+    }
+    if (usd >= 10) out.push(`Szacowany koszt sesji: ≈ $${usd.toFixed(2)}. To tylko szacunek.`)
+
+    return out
+  }
+
+  // One-time toasts for thresholds crossed.
+  const newToasts = (): string[] => {
+    const out: string[] = []
+    const mark = (key: string, text: string) => {
+      if (!warned.has(key)) {
+        warned.add(key)
+        out.push(text)
+      }
+    }
+    const p = pct ?? 0
+
+    if (p >= 85) mark('ctx85', `Kontekst ${p}%. Zrób /compact albo zacznij nową sesję.`)
+    else if (p >= 70) mark('ctx70', `Kontekst ${p}% i rośnie. Rozważ /compact.`)
+    for (const r of rates) {
+      if (r.percentUsed >= 90) mark(`${r.kind}90`, `Zużyłeś ${r.percentUsed}% ${rateName(r.kind, true)}${reset(r.resetsAt)}.`)
+      else if (r.percentUsed >= 75) mark(`${r.kind}75`, `Uwaga: ${r.percentUsed}% ${rateName(r.kind, true)}${reset(r.resetsAt)}.`)
+    }
+    for (const t of [5, 10, 25, 50]) {
+      if (usd >= t) mark(`cost${t}`, `Szacowany koszt sesji przekroczył $${t} (to tylko szacunek).`)
+    }
+
+    return out
+  }
+
+  const trend = (): string | undefined => {
+    if (history.length < 2) return undefined
+    const from = history[Math.max(0, history.length - 4)]!
+    const delta = history[history.length - 1]! - from
+    const turns = Math.min(3, history.length - 1)
+
+    if (delta >= 3) return `Kontekst rośnie: +${delta}% przez ostatnie ${turns} odp.`
+    if (delta <= -3) return `Kontekst spadł o ${-delta}% (po /compact?)`
+
+    return undefined
+  }
+
+  const infoPool = (): string[] => {
+    const parts: string[] = []
+
+    if (tokens !== undefined && pct !== undefined) {
+      parts.push(`Kontekst: ${pct}% (${Math.round(tokens / 1000)}k z ${Math.round(windowSize / 1000)}k tokenów)`)
+    }
+    const t = trend()
+
+    if (t !== undefined) parts.push(t)
+    for (const r of rates) parts.push(`${rateName(r.kind, false)}: ${r.percentUsed}%${reset(r.resetsAt)}`)
+    if (usd > 0) parts.push(`Koszt sesji ≈ $${usd.toFixed(2)} (szacunek)`)
+    if (lastTurn !== '') parts.push(lastTurn)
+
+    // Situational tips.
+    if (isCacheWarm === true) parts.push('Cache promptu ciepły: kolejne pytanie będzie tańsze')
+    if (isCacheWarm === false) parts.push('Cache promptu wygasł: następna odpowiedź kosztuje więcej')
+    const minutes = Math.max(1, Math.round((Date.now() - startedAt) / 60000))
+
+    parts.push(`Sesja trwa ${minutes} min`)
+    if (minutes > 90) parts.push('Długa sesja. Jeśli temat się zmienił, nowa rozmowa będzie tańsza.')
+    if (tools > 40) parts.push(`Już ${tools} wywołań narzędzi: ich wyniki zjadają kontekst.`)
+    else if (tools > 0) parts.push(`Wywołań narzędzi w tej sesji: ${tools}`)
+    const five = rates.find(r => r.kind === 'five_hour')
+
+    if (five !== undefined && five.percentUsed >= 50 && five.percentUsed < 75) {
+      parts.push(`Połowa limitu 5 h za Tobą (${five.percentUsed}%)${reset(five.resetsAt)}.`)
+    }
+    parts.push(TIPS[n % TIPS.length]!)
+
+    return parts
+  }
+
+  const pick = (): string => {
+    n += 1
+    const alerts = activeAlerts()
+    const info = infoPool()
+
+    if (alerts.length > 0 && n % 3 !== 0) return alerts[n % alerts.length]!
+
+    return info[n % info.length]!
+  }
+
+  on('session.start', async ($, e, next) => {
+    const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
+
+    if (unpainted !== undefined) {
+      $.ui.toast(unpainted)
+    }
+
+    try {
+      startedAt = (await $.session.usage()).startedAt
+    } catch {
+      startedAt = Date.now()
+    }
+
+    // Remember which warnings this session already gave, across plugin reloads (a new session starts fresh).
+    try {
+      sessionId = await $.session.id()
+      const saved = (await $.store.get('warned')) as { sid?: string; keys?: string[] } | undefined
+
+      if (saved !== undefined && saved.sid === sessionId && Array.isArray(saved.keys)) {
+        for (const key of saved.keys) warned.add(key)
+      }
+    } catch {
+      sessionId = ''
+    }
+
+    const hour = new Date().getHours()
+    const greeting =
+      hour >= 22 || hour < 6 ? 'Późno już. Pamiętaj o przerwie i śnie.' : hour < 11 ? 'Dzień dobry! Do dzieła.' : hour < 18 ? 'Cześć! Do dzieła.' : 'Dobry wieczór!'
+    shown = greeting
+    await update($, tip, () => greeting)
+
+    let set
+    try {
+      set = await $.theme.set(styleFor(bg))
+    } catch (error) {
+      $.ui.log(String(error))
+      set = await $.theme.set({ ...styleFor(bg), style: undefined })
+    }
+
+    if (!set.isDrawn) {
+      $.ui.status(set.reason)
+    }
+
+    return next(e)
+  })
+
+  on('ui.render', { component: 'Backdrop' }, ($, e, next) => {
+    if (bg === 'dark' || (e.surface !== 'desktop' && e.surface !== 'mobile')) {
+      return next(e)
+    }
+
+    const { Svg } = $.ui.resolve(e)
+
+    return <Svg source={sceneFor(bg)} alt="A tiny pixel crab under twinkling stars" />
+  })
+
+  // Event driven: the measurement already carries every figure, so nothing polls.
+  on('session.measure', async ($, e, next) => {
+    pct = e.context.percent
+    tokens = e.context.tokens
+    windowSize = e.context.window
+    rates = e.rateLimits
+    usd = e.cost?.usd ?? 0
+    isCacheWarm = e.promptCache?.isWarm
+
+    const message = pick()
+    const mood = currentMood()
+
+    if (message !== shown) {
+      shown = message
+      await update($, tip, () => message)
+    }
+    await update($, moodAtom, () => mood)
+
+    const toasts = newToasts()
+
+    for (const text of toasts) {
+      $.ui.toast(text)
+    }
+    if (toasts.length > 0 && sessionId !== '') {
+      await $.store.set('warned', { sid: sessionId, keys: [...warned] })
+    }
+
+    return next(e)
+  })
+
+  on('prompt.submit', async ($, e, next) => {
+    cancelIdle?.()
+    cancelHappy?.()
+    cancelToolMood?.()
+    override = 'working'
+    await update($, moodAtom, () => 'working')
+
+    return next(e)
+  })
+
+  on('tool.call', async ($, e, next) => {
+    tools += 1
+    const call = e as unknown as { tool: string; command?: string }
+    const cmd = call.command ?? ''
+    let kind: Mood = 'working'
+
+    if (call.tool === 'Bash') {
+      if (/\bgit\b|\bgh\b/.test(cmd)) kind = 'git'
+      else if (/\b(test|pytest|jest|vitest|mocha|tsc|lint)\b/.test(cmd)) kind = 'testing'
+    } else if (call.tool === 'Read' || call.tool === 'Grep' || call.tool === 'Glob' || call.tool === 'WebSearch' || call.tool === 'WebFetch') {
+      kind = 'reading'
+    }
+    override = kind
+    await update($, moodAtom, () => kind)
+
+    const result = await next(e)
+
+    // A failing tool makes the crab wince for a moment, then back to work.
+    if ('isError' in result && result.isError === true) {
+      override = 'error'
+      await update($, moodAtom, () => 'error')
+      cancelToolMood?.()
+      const t = $.clock.after(3000, async () => {
+        override = 'working'
+        await update($, moodAtom, () => 'working')
+      })
+      cancelToolMood = () => t.cancel()
+    }
+
+    return result
+  })
+
+  on('turn.complete', async ($, e, next) => {
+    const t = (e as { usage?: TurnUsage | null }).usage
+
+    if (t !== undefined && t !== null) {
+      const input = t.input_tokens + t.cache_read_input_tokens + t.cache_creation_input_tokens
+      lastTurn = `Ostatnia odpowiedź: ${Math.round(input / 1000)}k wejścia, ${t.output_tokens} wyjścia`
+    }
+    if (pct !== undefined) {
+      history.push(pct)
+      if (history.length > 8) history.shift()
+    }
+
+    // A short happy hop, then back to the level mood; asleep after five quiet minutes.
+    override = 'happy'
+    await update($, moodAtom, () => 'happy')
+    cancelHappy?.()
+    cancelIdle?.()
+    cancelToolMood?.()
+    const happy = $.clock.after(4000, async () => {
+      override = null
+      await update($, moodAtom, () => currentMood())
+    })
+    cancelHappy = () => happy.cancel()
+    const idle = $.clock.after(5 * 60 * 1000, async () => {
+      override = 'sleep'
+      await update($, moodAtom, () => 'sleep')
+    })
+    cancelIdle = () => idle.cancel()
+
+    return next(e)
+  })
+
+  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
+    if (e.surface !== 'desktop' || e.props.hasSurvey) {
+      return next(e)
+    }
+
+    const hidden = await read($, isHidden)
+    const { Box, Button, Svg, Text } = $.ui.resolve(e)
+
+    if (hidden) {
+      return (
+        <Box>
+          <Button key="show" label="Pokaż kraba" onPress={() => update($, isHidden, () => false)} />
+        </Box>
+      )
+    }
+
+    const text = await read($, tip)
+    const mood = (await read($, moodAtom)) as Mood
+
+    return (
+      <Box flexDirection="row" alignItems="center" gap={1}>
+        <Svg source={crabSvg(mood in MOOD_CSS ? mood : 'calm', isNight())} alt={`Pomarańczowy pikselowy krab (${mood})`} width={52} height={48} />
+        <Box borderStyle="round" borderColor="#d97757" paddingX={1}>
+          <Text>{text}</Text>
+        </Box>
+        <Button
+          key="next"
+          label="Dalej"
+          onPress={() => {
+            const message = pick()
+            shown = message
+
+            return update($, tip, () => message)
+          }}
+        />
+        <Button key="hide" label="Ukryj" onPress={() => update($, isHidden, () => true)} />
+      </Box>
+    )
+  })
+}

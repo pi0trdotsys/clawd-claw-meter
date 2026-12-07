@@ -1,0 +1,15 @@
+{
+  "name": "terminal-night",
+  "version": "0.6.0",
+  "description": "Pixelowy ciemny motyw w pomarańczach z animowanym krabem nad polem wiadomości. Dymek pokazuje zużycie tokenów, limity, szacunkowy koszt i porady, a ostrzeżenia pojawiają się, gdy zużycie rośnie. Krab zmienia nastrój w zależności od zużycia i pracy.",
+  "types": "./types/index.d.ts",
+  "userConfig": {
+    "background": {
+      "type": "string",
+      "title": "Tło",
+      "description": "crab: przyciemniony krab i gwiazdki, stars: same gwiazdki, dark: jednolite ciemne tło",
+      "options": ["crab", "stars", "dark"],
+      "default": "crab"
+    }
+  }
+}
