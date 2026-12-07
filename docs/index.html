@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claw Meter: a pixel crab for your Claude usage</title>
+<meta name="description" content="A tiny animated pixel crab above your Claude message box. It shows context, limits and cost, gives tips that fit your work, and reminds you to take breaks. English and Polish.">
+<meta property="og:title" content="Claw Meter">
+<meta property="og:description" content="A pixel crab that watches your Claude usage so you don't have to.">
+<meta property="og:image" content="https://raw.githubusercontent.com/pi0trdotsys/clawd-claw-meter/main/assets/demo.gif">
+<link rel="icon" href="crabs/orange-calm.svg" type="image/svg+xml">
+<style>
+  :root { --accent:#ff8a2b; --body:#d97757; --s0:#14100c; --s1:#1c1611; --s2:#251d16; --s3:#2e241b; --t1:#fbe9d6; --t2:#d9bfa5; --t3:#b09879; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--s0); color: var(--t1); font: 16px/1.65 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; transition: background .3s; }
+  a { color: var(--accent); }
+  img.px { image-rendering: pixelated; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+  nav { display: flex; gap: 18px; align-items: center; justify-content: space-between; padding: 18px 0; font-size: 14px; }
+  nav .links { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; }
+  nav a { text-decoration: none; color: var(--t2); }
+  nav a:hover { color: var(--accent); }
+  .lang { display: inline-flex; border: 1px solid var(--s3); }
+  .lang button { background: none; border: 0; color: var(--t3); padding: 3px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  .lang button[aria-pressed="true"] { background: var(--accent); color: var(--s0); }
+  .hero { display: grid; grid-template-columns: 1.1fr .9fr; gap: 36px; align-items: center; padding: 34px 0 54px; }
+  h1 { font-size: clamp(28px, 4.6vw, 42px); line-height: 1.08; margin: 0 0 14px; color: var(--accent); letter-spacing: -.02em; }
+  .lead { color: var(--t2); font-size: 18px; margin: 0 0 22px; }
+  .bubbleRow { display: flex; align-items: center; gap: 12px; margin-bottom: 26px; }
+  .bubbleRow img { width: 78px; height: 72px; flex: none; }
+  .bubble { border: 2px solid var(--body); border-radius: 12px; padding: 8px 14px; min-height: 50px; display: flex; align-items: center; flex: 1; transition: border-color .3s; }
+  .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn { display: inline-block; padding: 10px 18px; background: var(--accent); color: var(--s0); text-decoration: none; font-weight: 700; border: 2px solid var(--accent); }
+  .btn.ghost { background: none; color: var(--accent); }
+  .shot { border: 2px solid var(--s3); background: var(--s1); }
+  .shot img { display: block; width: 100%; height: auto; }
+  section { padding: 40px 0; border-top: 1px solid var(--s3); }
+  h2 { font-size: 26px; margin: 0 0 6px; color: var(--accent); }
+  .sub { color: var(--t3); margin: 0 0 26px; }
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; }
+  .card { background: var(--s1); border: 1px solid var(--s3); padding: 16px 18px; }
+  .card h3 { margin: 0 0 6px; font-size: 16px; color: var(--t1); }
+  .card p { margin: 0; color: var(--t2); font-size: 15px; }
+  .moods { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  .mood { background: var(--s1); border: 1px solid var(--s3); padding: 12px 8px 10px; text-align: center; }
+  .mood img { width: 78px; height: 72px; }
+  .mood b { display: block; color: var(--accent); font-size: 14px; }
+  .mood span { display: block; color: var(--t3); font-size: 12px; line-height: 1.4; }
+  .swatches { display: flex; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .swatch { display: inline-flex; align-items: center; gap: 8px; background: var(--s1); border: 2px solid var(--s3); color: var(--t1); padding: 6px 12px; font: inherit; font-size: 14px; cursor: pointer; }
+  .swatch i { width: 14px; height: 14px; display: inline-block; }
+  .swatch[aria-pressed="true"] { border-color: var(--accent); }
+  .code { display: flex; gap: 10px; align-items: stretch; margin: 10px 0; }
+  .code code { flex: 1; background: var(--s1); border: 1px solid var(--s3); padding: 12px 14px; overflow-x: auto; white-space: nowrap; color: var(--t1); }
+  .code button { background: var(--s3); color: var(--t1); border: 1px solid var(--s3); padding: 0 16px; font: inherit; cursor: pointer; }
+  .code button:hover { border-color: var(--accent); }
+  ul.clean { list-style: none; padding: 0; margin: 0; }
+  ul.clean li { padding: 6px 0 6px 22px; position: relative; color: var(--t2); }
+  ul.clean li::before { content: ""; position: absolute; left: 0; top: 15px; width: 8px; height: 8px; background: var(--accent); }
+  footer { padding: 30px 0 50px; border-top: 1px solid var(--s3); color: var(--t3); font-size: 14px; }
+  [data-l] { display: none; }
+  body[data-lang="en"] [data-l="en"], body[data-lang="pl"] [data-l="pl"] { display: revert; }
+  @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; transition: none !important; } }
+</style>
+</head>
+<body data-lang="en">
+<div class="wrap">
+  <nav>
+    <strong style="color:var(--accent)">Claw Meter</strong>
+    <div class="links">
+      <a href="#features"><span data-l="en">Features</span><span data-l="pl">Funkcje</span></a>
+      <a href="#moods"><span data-l="en">Moods</span><span data-l="pl">Nastroje</span></a>
+      <a href="#colours"><span data-l="en">Colours</span><span data-l="pl">Kolory</span></a>
+      <a href="#install"><span data-l="en">Install</span><span data-l="pl">Instalacja</span></a>
+      <a href="https://github.com/pi0trdotsys/clawd-claw-meter">GitHub</a>
+      <span class="lang" role="group" aria-label="Language">
+        <button type="button" data-set="en" aria-pressed="true">EN</button><button type="button" data-set="pl" aria-pressed="false">PL</button>
+      </span>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div>
+      <h1>A crab that watches your Claude usage.</h1>
+      <p class="lead" data-l="en">A tiny animated pixel crab above your message box. It shows context, limits and cost, gives advice that fits what you are doing, and reminds you to look after yourself.</p>
+      <p class="lead" data-l="pl">Mały, animowany krab nad polem wiadomości. Pokazuje kontekst, limity i koszt, podpowiada to, co pasuje do Twojej pracy, i przypomina, żeby o siebie dbać.</p>
+      <div class="bubbleRow"><img id="heroCrab" class="px" src="crabs/orange-calm.svg" alt="Animated pixel crab"><div class="bubble" id="heroBubble" aria-live="polite"></div></div>
+      <div class="cta">
+        <a class="btn" href="#install"><span data-l="en">Install</span><span data-l="pl">Zainstaluj</span></a>
+        <a class="btn ghost" href="https://github.com/pi0trdotsys/clawd-claw-meter"><span data-l="en">View on GitHub</span><span data-l="pl">Zobacz na GitHubie</span></a>
+      </div>
+    </div>
+    <div class="shot"><img src="demo.gif" alt="Demo: the crab reads, hits an error, fixes it, cheers, shows today's stats and changes colour" width="760" height="460"></div>
+  </header>
+
+  <section id="features">
+    <h2><span data-l="en">Why you will like it</span><span data-l="pl">Dlaczego Ci się spodoba</span></h2>
+    <p class="sub"><span data-l="en">Useful first, charming second.</span><span data-l="pl">Najpierw użyteczny, potem uroczy.</span></p>
+    <div class="cards">
+      <div class="card"><h3 data-l="en">See your usage at a glance</h3><h3 data-l="pl">Zużycie jednym rzutem oka</h3><p data-l="en">Context in percent and tokens, 5-hour and 7-day limits with time to reset, last reply size and an estimated cost.</p><p data-l="pl">Kontekst w procentach i tokenach, limity 5-godzinny i 7-dniowy z czasem do resetu, rozmiar odpowiedzi i szacowany koszt.</p></div>
+      <div class="card"><h3 data-l="en">No more surprises</h3><h3 data-l="pl">Koniec niespodzianek</h3><p data-l="en">Warnings at 70% and 85% context, 75% and 90% of limits, and as cost grows. Each one only once.</p><p data-l="pl">Ostrzeżenia przy 70% i 85% kontekstu, 75% i 90% limitów oraz gdy rośnie koszt. Każde tylko raz.</p></div>
+      <div class="card"><h3 data-l="en">Tips that fit your work</h3><h3 data-l="pl">Porady dopasowane do pracy</h3><p data-l="en">Debugging, testing, refactoring, exploring code, git or research: the crab notices and picks advice for it.</p><p data-l="pl">Debugowanie, testy, refaktoryzacja, czytanie kodu, git albo szukanie informacji: krab to zauważa i dobiera rady.</p></div>
+      <div class="card"><h3 data-l="en">Your day at a glance</h3><h3 data-l="pl">Twój dzień w skrócie</h3><p data-l="en">Replies, sessions and estimated cost so far today. Stored on your machine only.</p><p data-l="pl">Odpowiedzi, sesje i szacowany koszt z dzisiaj. Zapisane tylko na Twoim komputerze.</p></div>
+      <div class="card"><h3 data-l="en">Look after yourself</h3><h3 data-l="pl">Dbaj o siebie</h3><p data-l="en">A break reminder about every 45 minutes, plus eye, posture, hydration and sleep tips.</p><p data-l="pl">Przypomnienie o przerwie co ok. 45 minut oraz porady o oczach, postawie, nawodnieniu i śnie.</p></div>
+      <div class="card"><h3 data-l="en">Quiet and light</h3><h3 data-l="pl">Cichy i lekki</h3><p data-l="en">Stepped animations, no polling, no network calls, and a reduced-motion fallback.</p><p data-l="pl">Skokowe animacje, bez odpytywania i połączeń sieciowych, z łagodniejszym trybem dla osób, które wolą mniej ruchu.</p></div>
+    </div>
+  </section>
+
+  <section id="moods">
+    <h2><span data-l="en">Ten moods</span><span data-l="pl">Dziesięć nastrojów</span></h2>
+    <p class="sub"><span data-l="en">Each with its own little animation.</span><span data-l="pl">Każdy z własną małą animacją.</span></p>
+    <div class="moods" id="moodGrid"></div>
+  </section>
+
+  <section id="colours">
+    <h2><span data-l="en">Four colours</span><span data-l="pl">Cztery kolory</span></h2>
+    <p class="sub"><span data-l="en">Pick one in the plugin settings. The theme and the crab follow.</span><span data-l="pl">Wybierz w ustawieniach wtyczki. Motyw i krab idą za Twoim wyborem.</span></p>
+    <div class="swatches" id="swatches"></div>
+  </section>
+
+  <section id="install">
+    <h2><span data-l="en">Install</span><span data-l="pl">Instalacja</span></h2>
+    <p class="sub"><span data-l="en">One line in a Claude Code session:</span><span data-l="pl">Jedna linijka w sesji Claude Code:</span></p>
+    <div class="code"><code id="cmd1">/plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter</code><button type="button" data-copy="cmd1"><span data-l="en">Copy</span><span data-l="pl">Kopiuj</span></button></div>
+    <p class="sub"><span data-l="en">Or from a shell:</span><span data-l="pl">Albo z powłoki:</span></p>
+    <div class="code"><code id="cmd2">claude plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter</code><button type="button" data-copy="cmd2"><span data-l="en">Copy</span><span data-l="pl">Kopiuj</span></button></div>
+    <p data-l="en" style="color:var(--t2)">In the desktop app: click <b>+</b> by the prompt box, then <b>Plugins</b>, <b>Add marketplace</b>, enter <code>pi0trdotsys/clawd-claw-meter</code>, then <b>Add plugin</b>. Run <code>/reload-plugins</code> if the crab does not show up straight away.</p>
+    <p data-l="pl" style="color:var(--t2)">W aplikacji desktopowej: kliknij <b>+</b> przy polu wiadomości, potem <b>Plugins</b>, <b>Add marketplace</b>, wpisz <code>pi0trdotsys/clawd-claw-meter</code>, potem <b>Add plugin</b>. Jeśli krab nie pojawi się od razu, wpisz <code>/reload-plugins</code>.</p>
+    <ul class="clean" style="margin-top:14px">
+      <li data-l="en">It never calls a model, so it does not use your tokens.</li><li data-l="pl">Nigdy nie wywołuje modelu, więc nie zużywa Twoich tokenów.</li>
+      <li data-l="en">No network calls and no analytics. Everything stays on your machine.</li><li data-l="pl">Żadnych połączeń sieciowych ani analityki. Wszystko zostaje na Twoim komputerze.</li>
+      <li data-l="en">Cost is a local estimate. Your real bill is the one that counts.</li><li data-l="pl">Koszt to lokalny szacunek. Liczy się Twój prawdziwy rachunek.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span data-l="en">MIT licence. An unofficial community project, not affiliated with Anthropic. The crab is original pixel art.</span>
+    <span data-l="pl">Licencja MIT. Nieoficjalny projekt społecznościowy, bez związku z Anthropic. Krab jest oryginalną grafiką pixel art.</span>
+    <a href="https://github.com/pi0trdotsys/clawd-claw-meter">GitHub</a>
+  </footer>
+</div>
+
+<script>
+  const PALS = {
+    orange: { accent: '#ff8a2b', body: '#d97757', s0: '#14100c', s1: '#1c1611', s2: '#251d16', s3: '#2e241b', t1: '#fbe9d6', t2: '#d9bfa5', t3: '#b09879' },
+    green:  { accent: '#5fd35f', body: '#4fb86a', s0: '#0c140e', s1: '#111c13', s2: '#17261a', s3: '#1e3022', t1: '#e3f7e6', t2: '#b8d9bd', t3: '#8fb096' },
+    purple: { accent: '#b78cff', body: '#9a6fe0', s0: '#110d18', s1: '#17121f', s2: '#201929', s3: '#292035', t1: '#efe6fb', t2: '#cdbfe3', t3: '#a597bd' },
+    cyan:   { accent: '#3fd0e0', body: '#2fb3c4', s0: '#0a1316', s1: '#0f1b1f', s2: '#152529', s3: '#1c3035', t1: '#e0f6f9', t2: '#b3d8de', t3: '#8ab0b7' },
+  }
+  const MOODS = [
+    ['calm', 'Calm', 'Spokojny', 'Normal use', 'Zwykła praca'],
+    ['working', 'Working', 'Pracuje', 'You sent a message', 'Wysłałeś wiadomość'],
+    ['reading', 'Reading', 'Czyta', 'A search or read runs', 'Trwa szukanie lub czytanie'],
+    ['git', 'Git', 'Git', 'A git command runs', 'Działa komenda git'],
+    ['testing', 'Testing', 'Testuje', 'Tests or lint run', 'Działają testy lub lint'],
+    ['happy', 'Happy', 'Szczęśliwy', 'A reply finished', 'Odpowiedź gotowa'],
+    ['error', 'Wincing', 'Krzywi się', 'A tool call failed', 'Narzędzie zwróciło błąd'],
+    ['worried', 'Worried', 'Zaniepokojony', 'Context above 70%', 'Kontekst powyżej 70%'],
+    ['panic', 'Panicking', 'W panice', 'Context above 85%', 'Kontekst powyżej 85%'],
+    ['sleep', 'Asleep', 'Śpi', 'Five quiet minutes', 'Pięć spokojnych minut'],
+  ]
+  const LINES = {
+    en: ['Good morning! Coffee first, code second.', 'Context: 62% (124k of 200k tokens)', 'Debugging? Reproduce it first, then change one thing at a time.', 'Today so far: 14 replies, 2 sessions, about $1.35', 'Eye break: look at something 20 feet away for 20 seconds.', 'Prompt cache expired: the next reply costs a bit more', 'Done! Take a look.'],
+    pl: ['Dzień dobry! Najpierw kawa, potem kod.', 'Kontekst: 62% (124k z 200k tokenów)', 'Debugujesz? Najpierw odtwórz błąd, potem zmieniaj jedną rzecz naraz.', 'Dziś: 14 odpowiedzi, sesji: 2, koszt ok. $1.35', 'Przerwa dla oczu: spójrz na coś oddalonego o 6 metrów przez 20 sekund.', 'Cache promptu wygasł: następna odpowiedź kosztuje trochę więcej', 'Gotowe! Zerknij.'],
+  }
+  let lang = (navigator.language || 'en').toLowerCase().startsWith('pl') ? 'pl' : 'en'
+  let accent = 'orange'
+  let line = 0
+
+  const $ = s => document.querySelector(s)
+  const crab = (mood) => `crabs/${accent}-${mood}.svg`
+
+  function paint() {
+    const P = PALS[accent]
+    const r = document.documentElement.style
+    r.setProperty('--accent', P.accent); r.setProperty('--body', P.body)
+    ;['s0', 's1', 's2', 's3', 't1', 't2', 't3'].forEach(k => r.setProperty('--' + k, P[k]))
+    document.body.dataset.lang = lang
+    document.documentElement.lang = lang
+    document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === lang)))
+    $('#heroCrab').src = crab('calm')
+    $('#heroBubble').textContent = LINES[lang][line % LINES[lang].length]
+    $('#moodGrid').innerHTML = MOODS.map(([k, en, pl, wen, wpl]) =>
+      `<div class="mood"><img class="px" src="${crab(k)}" alt="" width="78" height="72"><b>${lang === 'pl' ? pl : en}</b><span>${lang === 'pl' ? wpl : wen}</span></div>`).join('')
+    $('#swatches').innerHTML = Object.keys(PALS).map(a =>
+      `<button type="button" class="swatch" data-accent="${a}" aria-pressed="${a === accent}"><i style="background:${PALS[a].accent}"></i>${a}</button>`).join('')
+    $('h1').textContent = lang === 'pl' ? 'Krab, który pilnuje Twojego zużycia Claude’a.' : 'A crab that watches your Claude usage.'
+  }
+
+  document.addEventListener('click', e => {
+    const t = e.target.closest('button')
+    if (!t) return
+    if (t.dataset.set) { lang = t.dataset.set; line = 0; paint() }
+    if (t.dataset.accent) { accent = t.dataset.accent; paint() }
+    if (t.dataset.copy) {
+      navigator.clipboard?.writeText(document.getElementById(t.dataset.copy).textContent)
+      const old = t.innerHTML; t.textContent = lang === 'pl' ? 'Skopiowano' : 'Copied'
+      setTimeout(() => { t.innerHTML = old }, 1400)
+    }
+  })
+
+  const slow = matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!slow) setInterval(() => { line += 1; $('#heroBubble').textContent = LINES[lang][line % LINES[lang].length] }, 4500)
+  paint()
+</script>
+</body>
+</html>

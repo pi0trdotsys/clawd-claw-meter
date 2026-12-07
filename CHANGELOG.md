@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0
+- Four colour themes with the `accent` setting: orange (default), green, purple and cyan. The theme, backdrop and crab all follow it.
+- Tips that fit your current work: the crab guesses from recent tool calls whether you are debugging, testing, refactoring, exploring code, using git or researching, and shows matching advice (36 new lines per language).
+- Daily stats in the bubble: replies, sessions and estimated cost for today, kept in the plugin store on your machine only.
+- New demo GIF and a colour-theme preview in the README, and a project website.
+
 ## 0.7.0
 - English and Polish (setting `language`: auto, en or pl). In auto mode the crab follows the language of your messages.
 - A library of about 290 lines per language: tips, facts about tokens and caching, IT work advice, well-being nudges, greetings by time of day, reactions to finished replies, errors, work and sleep.

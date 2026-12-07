@@ -1,5 +1,7 @@
 export type Lang = 'en' | 'pl'
 
+export type WorkKind = 'debug' | 'testing' | 'refactor' | 'explore' | 'git' | 'research'
+
 export type Messages = {
   name: string
   ui: {
@@ -39,6 +41,7 @@ export type Messages = {
     toastRate90: (pct: number, name: string, reset: string) => string
     toastRate75: (pct: number, name: string, reset: string) => string
     toastCost: (threshold: number) => string
+    dayLine: (turns: number, sessions: number, usd: number) => string
   }
   greet: { morning: string[]; day: string[]; evening: string[]; night: string[] }
   tips: string[]
@@ -51,6 +54,7 @@ export type Messages = {
   oops: string[]
   busy: string[]
   sleepy: string[]
+  work: Record<WorkKind, string[]>
 }
 
 export const LANGS: Record<Lang, Messages>

@@ -3,28 +3,66 @@ import type { Register, SessionRateLimit, ThemeSetArgs, TurnUsage } from 'claude
 
 import { makeColors } from './make-colors.js'
 import { LANGS } from './messages.js'
-import type { Lang } from './messages.js'
+import type { Lang, WorkKind } from './messages.js'
 
-// Orange phosphor on dark brown-black, with a little pixel crab that talks.
-const { theme, problems } = makeColors({
-  label: 'Pixel Orange',
-  only: 'dark',
-  roles: { accent: '#ff8a2b', danger: '#ff5252', success: '#7ed957', warning: '#ffc233', pro: '#c08bff' },
-  codeTheme: { dark: 'gruvbox-dark-medium' },
-  dark: {
-    gray: {
-      anchors: {
-        'surface-0': '#14100c',
-        'surface-1': '#1c1611',
-        'surface-2': '#251d16',
-        'surface-3': '#2e241b',
-        'text-primary': '#fbe9d6',
-        'text-secondary': '#d9bfa5',
-        'text-muted': '#b09879',
+// Phosphor colours on a dark tinted background, with a little pixel crab that talks.
+type AccentName = 'orange' | 'green' | 'purple' | 'cyan'
+
+type Pal = {
+  label: string
+  accent: string
+  body: string
+  shade: string
+  light: string
+  back: string
+  s0: string
+  s1: string
+  s2: string
+  s3: string
+  t1: string
+  t2: string
+  t3: string
+}
+
+const PALS: Record<AccentName, Pal> = {
+  orange: {
+    label: 'Pixel Orange', accent: '#ff8a2b', body: '#d97757', shade: '#a8492e', light: '#ffb066', back: '#0b0805',
+    s0: '#14100c', s1: '#1c1611', s2: '#251d16', s3: '#2e241b', t1: '#fbe9d6', t2: '#d9bfa5', t3: '#b09879',
+  },
+  green: {
+    label: 'Pixel Green', accent: '#5fd35f', body: '#4fb86a', shade: '#2e7d46', light: '#9be8a8', back: '#060b07',
+    s0: '#0c140e', s1: '#111c13', s2: '#17261a', s3: '#1e3022', t1: '#e3f7e6', t2: '#b8d9bd', t3: '#8fb096',
+  },
+  purple: {
+    label: 'Pixel Purple', accent: '#b78cff', body: '#9a6fe0', shade: '#6a44ab', light: '#d2b8ff', back: '#08060d',
+    s0: '#110d18', s1: '#17121f', s2: '#201929', s3: '#292035', t1: '#efe6fb', t2: '#cdbfe3', t3: '#a597bd',
+  },
+  cyan: {
+    label: 'Pixel Cyan', accent: '#3fd0e0', body: '#2fb3c4', shade: '#1d7886', light: '#8aeaf5', back: '#050a0c',
+    s0: '#0a1316', s1: '#0f1b1f', s2: '#152529', s3: '#1c3035', t1: '#e0f6f9', t2: '#b3d8de', t3: '#8ab0b7',
+  },
+}
+
+const buildTheme = (P: Pal) =>
+  makeColors({
+    label: P.label,
+    only: 'dark',
+    roles: { accent: P.accent, danger: '#ff5252', success: '#7ed957', warning: '#ffc233', pro: '#c08bff' },
+    codeTheme: { dark: 'gruvbox-dark-medium' },
+    dark: {
+      gray: {
+        anchors: {
+          'surface-0': P.s0,
+          'surface-1': P.s1,
+          'surface-2': P.s2,
+          'surface-3': P.s3,
+          'text-primary': P.t1,
+          'text-secondary': P.t2,
+          'text-muted': P.t3,
+        },
       },
     },
-  },
-})
+  })
 
 // ---------- sprite ----------
 
@@ -39,7 +77,7 @@ const SPRITE = [
   '..SSSSSSS..',
   '.S.S...S.S.',
 ]
-const PALETTE: Record<string, string> = { X: '#d97757', S: '#a8492e', E: '#14100c' }
+const paletteOf = (P: Pal): Record<string, string> => ({ X: P.body, S: P.shade, E: P.s0 })
 
 const cls = (c: string, x: number, y: number): string => {
   if (c === 'E') return ' class="eye"'
@@ -49,8 +87,10 @@ const cls = (c: string, x: number, y: number): string => {
   return ''
 }
 
-const sprite = (isClosed: boolean): string =>
-  SPRITE.flatMap((row, y) =>
+const sprite = (isClosed: boolean, P: Pal): string => {
+  const PALETTE = paletteOf(P)
+
+  return SPRITE.flatMap((row, y) =>
     [...row].flatMap((c, x) => {
       if (c === '.') return []
       if (c === 'E' && isClosed) {
@@ -63,6 +103,7 @@ const sprite = (isClosed: boolean): string =>
       return [`<rect x="${x}" y="${y}" width="1" height="1" fill="${PALETTE[c]}"${cls(c, x, y)}/>`]
     }),
   ).join('')
+}
 
 // ---------- moods ----------
 
@@ -146,8 +187,8 @@ const MOOD_CSS: Record<Mood, string> = {
 }
 
 const MOOD_SHAPES: Record<Mood, string> = {
-  calm: `<rect class="b1" x="11" y="1" width="1" height="1" fill="#ffb066"/><rect class="b2" x="-1" y="2" width="1" height="1" fill="#ffb066"/>`,
-  working: `<g class="dots" fill="#ffb066"><rect x="7" y="-2" width="1" height="1"/><rect x="9" y="-2" width="1" height="1"/><rect x="11" y="-2" width="1" height="1"/></g>`,
+  calm: `<rect class="b1" x="11" y="1" width="1" height="1" fill="{L}"/><rect class="b2" x="-1" y="2" width="1" height="1" fill="{L}"/>`,
+  working: `<g class="dots" fill="{L}"><rect x="7" y="-2" width="1" height="1"/><rect x="9" y="-2" width="1" height="1"/><rect x="11" y="-2" width="1" height="1"/></g>`,
   happy: `<g class="sp" fill="#ffd166"><rect x="-1" y="-1" width="1" height="1"/><rect x="11" y="-2" width="1" height="1"/><rect x="5" y="-3" width="1" height="1"/></g>`,
   worried: `<rect class="drop" x="10" y="3" width="1" height="1" fill="#6ec1ff"/>`,
   panic: `<g class="bang" fill="#ff5252"><rect x="5" y="-3" width="1" height="2"/><rect x="5" y="0" width="1" height="1"/></g>`,
@@ -169,12 +210,13 @@ const isNight = (): boolean => {
 
 const crabCache = new Map<string, string>()
 
-const crabSvg = (mood: Mood, night: boolean): string => {
-  const key = `${mood}${night ? '-night' : ''}`
+const crabSvg = (mood: Mood, night: boolean, accent: AccentName): string => {
+  const P = PALS[accent]
+  const key = `${accent}-${mood}${night ? '-night' : ''}`
   const cached = crabCache.get(key)
 
   if (cached !== undefined) return cached
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -3 13 12" shape-rendering="crispEdges"${night ? ' opacity=".8"' : ''}><style>${COMMON_CSS}${MOOD_CSS[mood]}</style>${MOOD_SHAPES[mood]}<g transform="translate(0,1)"><g class="hop"><g class="side"><g class="crab">${sprite(mood === 'sleep')}${night ? NIGHTCAP : ''}</g></g></g></g></svg>`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1 -3 13 12" shape-rendering="crispEdges"${night ? ' opacity=".8"' : ''}><style>${COMMON_CSS}${MOOD_CSS[mood]}</style>${MOOD_SHAPES[mood].replaceAll('{L}', P.light)}<g transform="translate(0,1)"><g class="hop"><g class="side"><g class="crab">${sprite(mood === 'sleep', P)}${night ? NIGHTCAP : ''}</g></g></g></g></svg>`
   crabCache.set(key, svg)
 
   return svg
@@ -184,13 +226,14 @@ const crabSvg = (mood: Mood, night: boolean): string => {
 
 type Background = 'crab' | 'stars' | 'dark'
 
-const STARS = [
-  [12, 10], [40, 22], [76, 8], [104, 30], [138, 14], [150, 44], [22, 58], [60, 70], [118, 62], [90, 48],
-]
-  .map(([x, y], i) => `<rect x="${x}" y="${y}" width="1" height="1" fill="#ffb066" opacity=".5" class="s s${i % 3}"/>`)
-  .join('')
+const starsFor = (P: Pal): string =>
+  [
+    [12, 10], [40, 22], [76, 8], [104, 30], [138, 14], [150, 44], [22, 58], [60, 70], [118, 62], [90, 48],
+  ]
+    .map(([x, y], i) => `<rect x="${x}" y="${y}" width="1" height="1" fill="${P.light}" opacity=".5" class="s s${i % 3}"/>`)
+    .join('')
 
-const sceneFor = (bg: Background): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
+const sceneFor = (bg: Background, P: Pal): string => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice" shape-rendering="crispEdges">
 <style>
 .s{opacity:.3;animation:tw 6s steps(2) infinite}
 .s1{animation-delay:1.3s}
@@ -212,10 +255,10 @@ const sceneFor = (bg: Background): string => `<svg xmlns="http://www.w3.org/2000
 @keyframes blink{94%{opacity:0}97%{opacity:1}}
 @media (prefers-reduced-motion:reduce){.s,.walk,.crab,.clawL,.clawR,.legA,.legB,.eye{animation:none}}
 </style>
-<rect width="160" height="90" fill="#14100c"/>
-${STARS}
-<rect x="0" y="86" width="160" height="4" fill="#1c1611"/>
-${bg === 'crab' ? `<g class="walk" opacity=".3"><svg x="126" y="4" width="28" height="20" viewBox="0 0 11 8" preserveAspectRatio="xMaxYMin meet" overflow="visible"><g class="crab">${sprite(false)}</g></svg></g>` : ''}
+<rect width="160" height="90" fill="${P.s0}"/>
+${starsFor(P)}
+<rect x="0" y="86" width="160" height="4" fill="${P.s1}"/>
+${bg === 'crab' ? `<g class="walk" opacity=".3"><svg x="126" y="4" width="28" height="20" viewBox="0 0 11 8" preserveAspectRatio="xMaxYMin meet" overflow="visible"><g class="crab">${sprite(false, P)}</g></svg></g>` : ''}
 </svg>`
 
 // ---------- state ----------
@@ -224,14 +267,14 @@ const tip = atom({ plugin: 'terminal-night', key: 'tip' } as const, LANGS.en.ui.
 const isHidden = atom({ plugin: 'terminal-night', key: 'isHidden' } as const, false)
 const moodAtom = atom({ plugin: 'terminal-night', key: 'mood' } as const, 'calm')
 
-const styleFor = (bg: Background): ThemeSetArgs => ({
+const styleFor = (bg: Background, P: Pal, theme: ThemeSetArgs['colors']): ThemeSetArgs => ({
   colors: theme,
   overrideColorScheme: 'dark',
-  backdrop: bg === 'dark' ? { color: '#0b0805' } : { scene: 'pixel-crab', glass: { blur: 0, tint: '#14100c', opacity: 0.6 } },
+  backdrop: bg === 'dark' ? { color: P.back } : { scene: 'pixel-crab', glass: { blur: 0, tint: P.s0, opacity: 0.6 } },
   style: {
     Text: { fontFamily: ['mono'], fontSize: 14, lineHeight: 22 },
-    Heading: { fontFamily: ['mono'], color: '#ff8a2b' },
-    UserMessage: { backgroundColor: '#251d16', borderColor: '#ff8a2b', borderWidth: 2, radius: 0, padding: 12 },
+    Heading: { fontFamily: ['mono'], color: P.accent },
+    UserMessage: { backgroundColor: P.s2, borderColor: P.accent, borderWidth: 2, radius: 0, padding: 12 },
     AssistantMessage: { radius: 0 },
     ToolUse: { fontFamily: ['mono'] },
   },
@@ -251,12 +294,35 @@ const detect = (text: string): Lang | undefined => {
 
 const BREAK_EVERY_MS = 45 * 60 * 1000
 
+// Today's totals, kept on this machine only (plugin store), reset when the date changes.
+type Day = { date: string; turns: number; sessions: number; usd: number; sid: string; sidUsd: number }
+
+const todayKey = (): string => {
+  const d = new Date()
+  const two = (v: number) => String(v).padStart(2, '0')
+
+  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
+}
+
+const blankDay = (): Day => ({ date: todayKey(), turns: 0, sessions: 0, usd: 0, sid: '', sidUsd: 0 })
+
+const isDay = (v: unknown): v is Day => {
+  const d = v as Day | undefined
+
+  return d !== undefined && d !== null && typeof d.date === 'string' && typeof d.turns === 'number' && typeof d.usd === 'number' && typeof d.sessions === 'number'
+}
+
 export const register: Register = (on, options) => {
   const rawBg = String(options.background ?? 'crab')
   const bg: Background = rawBg === 'stars' || rawBg === 'dark' ? rawBg : 'crab'
   const rawLang = String(options.language ?? 'auto')
   const langMode: 'auto' | Lang = rawLang === 'en' || rawLang === 'pl' ? rawLang : 'auto'
   const wellbeing = options.wellbeing !== false
+  const rawAccent = String(options.accent ?? 'orange')
+  const accent: AccentName = rawAccent === 'green' || rawAccent === 'purple' || rawAccent === 'cyan' ? rawAccent : 'orange'
+  const P = PALS[accent]
+  const { theme, problems } = buildTheme(P)
+  const scene = sceneFor(bg, P)
 
   let lang: Lang = langMode === 'auto' ? 'en' : langMode
   const L = () => LANGS[lang]
@@ -282,6 +348,34 @@ export const register: Register = (on, options) => {
   let cancelToolMood: (() => void) | undefined
   let sessionId = ''
   let lastBreak = Date.now()
+  let day: Day = blankDay()
+  const recent: string[] = []
+
+  const rollover = () => {
+    if (day.date !== todayKey()) {
+      day = { ...blankDay(), sessions: 1, sid: sessionId, sidUsd: usd }
+    }
+  }
+
+  // What kind of work the last dozen tool calls look like.
+  const record = (kind: string) => {
+    recent.push(kind)
+    if (recent.length > 12) recent.shift()
+  }
+
+  const count = (kind: string): number => recent.filter(k => k === kind).length
+
+  const workKind = (): WorkKind | undefined => {
+    if (recent.length < 4) return undefined
+    if (count('error') >= 2) return 'debug'
+    if (count('test') >= 3) return 'testing'
+    if (count('git') >= 3) return 'git'
+    if (count('web') >= 3) return 'research'
+    if (count('edit') >= 4) return 'refactor'
+    if (count('read') >= 5 && count('edit') <= 1) return 'explore'
+
+    return undefined
+  }
 
   // A shuffle bag: every line once before any repeats.
   let bag: string[] = []
@@ -405,6 +499,7 @@ export const register: Register = (on, options) => {
     for (const r of rates) parts.push(f.rateLine(rateName(r.kind, false), r.percentUsed, reset(r.resetsAt)))
     if (usd > 0) parts.push(f.costLine(usd))
     if (lastTurn !== undefined) parts.push(f.lastTurn(lastTurn.inK, lastTurn.out))
+    if (day.turns > 0) parts.push(f.dayLine(day.turns, Math.max(1, day.sessions), day.usd))
 
     // Situational tips.
     if (isCacheWarm === true) parts.push(f.cacheWarm)
@@ -436,6 +531,11 @@ export const register: Register = (on, options) => {
 
       return oneOf(L().breaks)
     }
+
+    // Every third bubble: a tip that fits what you are doing right now.
+    const kind = workKind()
+
+    if (kind !== undefined && n % 3 === 1) return oneOf(L().work[kind])
 
     // Alternate real numbers with the library of tips, facts and well-being lines.
     if (n % 2 === 0) {
@@ -496,16 +596,34 @@ export const register: Register = (on, options) => {
       sessionId = ''
     }
 
+    try {
+      const savedDay = await $.store.get('day')
+
+      if (isDay(savedDay) && savedDay.date === todayKey()) day = savedDay
+    } catch {
+      // start the day fresh
+    }
+    if (sessionId !== '' && day.sid !== sessionId) {
+      day.sessions += 1
+      day.sid = sessionId
+      day.sidUsd = 0
+      try {
+        await $.store.set('day', day)
+      } catch {
+        // stats are a nicety
+      }
+    }
+
     const hello = greeting()
     shown = hello
     await update($, tip, () => hello)
 
     let set
     try {
-      set = await $.theme.set(styleFor(bg))
+      set = await $.theme.set(styleFor(bg, P, theme))
     } catch (error) {
       $.ui.log(String(error))
-      set = await $.theme.set({ ...styleFor(bg), style: undefined })
+      set = await $.theme.set({ ...styleFor(bg, P, theme), style: undefined })
     }
 
     if (!set.isDrawn) {
@@ -522,7 +640,7 @@ export const register: Register = (on, options) => {
 
     const { Svg } = $.ui.resolve(e)
 
-    return <Svg source={sceneFor(bg)} alt="A tiny pixel crab under twinkling stars" />
+    return <Svg source={scene} alt="A tiny pixel crab under twinkling stars" />
   })
 
   // Event driven: the measurement already carries every figure, so nothing polls.
@@ -533,6 +651,10 @@ export const register: Register = (on, options) => {
     rates = e.rateLimits
     usd = e.cost?.usd ?? 0
     isCacheWarm = e.promptCache?.isWarm
+
+    rollover()
+    if (usd > day.sidUsd) day.usd += usd - day.sidUsd
+    day.sidUsd = usd
 
     const message = pick()
     const mood = currentMood()
@@ -597,6 +719,12 @@ export const register: Register = (on, options) => {
       kind = 'reading'
     }
     override = kind
+    if (call.tool === 'Edit' || call.tool === 'Write' || call.tool === 'MultiEdit' || call.tool === 'NotebookEdit') record('edit')
+    else if (call.tool === 'WebSearch' || call.tool === 'WebFetch') record('web')
+    else if (kind === 'reading') record('read')
+    else if (kind === 'git') record('git')
+    else if (kind === 'testing') record('test')
+    else record('other')
     await update($, moodAtom, () => kind)
 
     const result = await next(e)
@@ -604,6 +732,7 @@ export const register: Register = (on, options) => {
     // A failing tool makes the crab wince for a moment, then back to work.
     if ('isError' in result && result.isError === true) {
       override = 'error'
+      record('error')
       await update($, moodAtom, () => 'error')
 
       if (Math.random() < 0.6) {
@@ -628,6 +757,13 @@ export const register: Register = (on, options) => {
     if (t !== undefined && t !== null) {
       const input = t.input_tokens + t.cache_read_input_tokens + t.cache_creation_input_tokens
       lastTurn = { inK: Math.round(input / 1000), out: t.output_tokens }
+    }
+    rollover()
+    day.turns += 1
+    try {
+      await $.store.set('day', day)
+    } catch {
+      // stats are a nicety
     }
     if (pct !== undefined) {
       history.push(pct)
@@ -686,8 +822,8 @@ export const register: Register = (on, options) => {
 
     return (
       <Box flexDirection="row" alignItems="center" gap={1}>
-        <Svg source={crabSvg(shownMood, isNight())} alt={ui.crabAlt(ui.moods[shownMood] ?? shownMood)} width={52} height={48} />
-        <Box borderStyle="round" borderColor="#d97757" paddingX={1}>
+        <Svg source={crabSvg(shownMood, isNight(), accent)} alt={ui.crabAlt(ui.moods[shownMood] ?? shownMood)} width={52} height={48} />
+        <Box borderStyle="round" borderColor={P.body} paddingX={1}>
           <Text>{text}</Text>
         </Box>
         <Button

@@ -1,21 +1,41 @@
 {
   "name": "terminal-night",
-  "version": "0.7.0",
-  "description": "Pixel-art orange theme with a talking pixel crab: live token usage, limits, cost estimates, tips and gentle well-being nudges. English and Polish. / Pixelowy motyw w pomarańczach z gadającym krabem: tokeny, limity, koszt, porady i dbanie o siebie. Po angielsku i po polsku.",
+  "version": "0.8.0",
+  "description": "Pixel-art terminal theme with a talking pixel crab: live token usage, limits, cost, daily stats, tips that match your work, and gentle well-being nudges. Four colour themes, English and Polish. / Pixelowy motyw terminalowy z gadającym krabem: tokeny, limity, koszt, statystyki dnia, porady dopasowane do pracy i dbanie o siebie. Cztery kolory, po angielsku i po polsku.",
   "types": "./types/index.d.ts",
   "userConfig": {
+    "accent": {
+      "type": "string",
+      "title": "Colour / Kolor",
+      "description": "orange, green, purple or cyan",
+      "options": [
+        "orange",
+        "green",
+        "purple",
+        "cyan"
+      ],
+      "default": "orange"
+    },
     "background": {
       "type": "string",
       "title": "Background / Tło",
       "description": "crab: dimmed crab and stars, stars: stars only, dark: plain dark",
-      "options": ["crab", "stars", "dark"],
+      "options": [
+        "crab",
+        "stars",
+        "dark"
+      ],
       "default": "crab"
     },
     "language": {
       "type": "string",
       "title": "Language / Język",
       "description": "auto follows the language of your messages, en: English, pl: Polski",
-      "options": ["auto", "en", "pl"],
+      "options": [
+        "auto",
+        "en",
+        "pl"
+      ],
       "default": "auto"
     },
     "wellbeing": {

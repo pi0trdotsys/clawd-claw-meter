@@ -5,13 +5,16 @@
 **A pixel crab that watches your Claude usage so you don't have to.**
 **Pikselowy krab, który pilnuje Twojego zużycia Claude'a, żebyś nie musiał.**
 
-[English](#english) · [Polski](#polski)
+[English](#english) · [Polski](#polski) · [Website / Strona](https://pi0trdotsys.github.io/clawd-claw-meter/)
 
 ![A pixel crab with a speech bubble showing context usage](assets/hero.svg)
 
+![A short demo: the crab reads, hits an error, fixes it, cheers, shows today's stats and changes colour](assets/demo.gif)
+
 ![License: MIT](https://img.shields.io/badge/license-MIT-orange)
 ![Languages: EN + PL](https://img.shields.io/badge/languages-EN%20%2B%20PL-d97757)
-![About 580 lines of crab](https://img.shields.io/badge/crab%20lines-580%2B-ff8a2b)
+![Version 0.8.0](https://img.shields.io/badge/version-0.8.0-7ed957)
+![About 580 lines of crab](https://img.shields.io/badge/crab%20lines-650%2B-ff8a2b)
 
 </div>
 
@@ -37,6 +40,10 @@ Ten moods, each with its own little animation:
 
 ![The crab's ten moods, animated](assets/crab-moods.gif)
 
+Four colour themes (`accent` setting), and the crab matches:
+
+![Orange, green, purple and cyan themes side by side](assets/themes.png)
+
 > These are previews rendered from the plugin's own drawing code in a mock chat window, so you can see the animations and wording before you install. Colours and spacing in the real app can differ slightly.
 
 ### Why you will like it
@@ -46,6 +53,9 @@ Ten moods, each with its own little animation:
 - **Spend fewer tokens.** Practical tips about `/compact`, fresh sessions, `CLAUDE.md`, plan mode, subagents, prompt caching and why long tool output hurts.
 - **Look after yourself.** A gentle break reminder about every 45 minutes, plus eye, posture, hydration, sleep and focus tips written for people who sit at a computer all day.
 - **Get better at your job.** Short, honest advice on debugging, code review, commits, testing, security hygiene and working with other humans.
+- **Tips that fit what you are doing.** The crab notices whether you are debugging, testing, refactoring, exploring code, working with git or researching, and picks advice for that.
+- **Your day at a glance.** Replies, sessions and estimated cost so far today, kept on your machine only.
+- **Make it yours.** Orange, green, purple or cyan, for the whole theme and the crab.
 - **A character, not a dashboard.** The crab has moods. It works, reads, tests, winces at errors, cheers when a reply is done, panics when context is nearly full, and falls asleep when you leave.
 - **Speaks your language.** English and Polish, and it can follow the language you write in.
 - **Quiet and light.** Simple stepped animations, no polling, no network calls, and a motion-friendly fallback for people who prefer less movement.
@@ -58,13 +68,15 @@ Ten moods, each with its own little animation:
 | A trend | `Context is growing: +9% over the last 3 replies` |
 | A warning | `Context 87%. Run /compact or start a fresh session!` |
 | A situational tip | `Prompt cache expired: the next reply costs a bit more` |
+| Advice for your current work | `Debugging? Reproduce it first, then change one thing at a time.` |
+| Your day | `Today so far: 14 replies, 2 sessions, about $1.35` |
 | A break reminder | `About 45 minutes in. A short break now saves an hour of foggy debugging later.` |
 | IT advice | `Change one thing at a time when debugging. Otherwise you will not know what worked.` |
 | Well-being | `Eye break: look at something 20 feet away for 20 seconds.` |
 | A fun fact | `Fun fact: the whole conversation, tool output included, counts toward the context window.` |
 | A little personality | `I am not crabby. I am just well-armoured.` |
 
-There are about **290 lines per language**. Lines come from a shuffle bag, so you see all of them before any repeats.
+There are more than **320 lines per language**. Lines come from a shuffle bag, so you see all of them before any repeats.
 
 ### The crab's moods
 
@@ -99,6 +111,7 @@ In the desktop app: click **+** next to the prompt box, choose **Plugins**, **Ad
 
 | Setting | Values | Default | What it does |
 | --- | --- | --- | --- |
+| `accent` | `orange`, `green`, `purple`, `cyan` | `orange` | Colour of the theme and the crab |
 | `background` | `crab`, `stars`, `dark` | `crab` | A dimmed crab and stars, stars only, or a plain dark background |
 | `language` | `auto`, `en`, `pl` | `auto` | `auto` follows the language of your messages |
 | `wellbeing` | `true`, `false` | `true` | Turns break reminders and well-being lines on or off |
@@ -108,7 +121,7 @@ The **Next** button shows another line, **Hide** tucks the crab away, and **Show
 ### Good to know
 
 - **It does not use your tokens.** The crab never calls a model. It only reads the figures your session already has.
-- **It does not send anything anywhere.** No network calls, no analytics. Everything stays on your machine.
+- **It does not send anything anywhere.** No network calls, no analytics. Everything stays on your machine, including today's totals.
 - **Cost is an estimate.** It is calculated locally from list prices. On a subscription it may show nothing at all. Your real bill is the one that counts.
 - **Where it works.** The crab bar is drawn in the Claude desktop app. The colour theme also applies on supported surfaces. The terminal draws no themes.
 - **Well-being lines are general nudges, not medical advice.** If something hurts for long, see a professional.
@@ -144,6 +157,10 @@ Dziesięć nastrojów, każdy z własną małą animacją:
 
 ![Dziesięć nastrojów kraba, animowane](assets/crab-moods.gif)
 
+Cztery kolory (ustawienie `accent`), a krab dopasowuje się do motywu:
+
+![Motywy pomarańczowy, zielony, fioletowy i turkusowy obok siebie](assets/themes.png)
+
 > To podglądy wyrenderowane z kodu rysującego samej wtyczki w makiecie okna czatu, żebyś mógł zobaczyć animacje i teksty przed instalacją. Kolory i odstępy w prawdziwej aplikacji mogą się nieznacznie różnić.
 
 ### Dlaczego Ci się spodoba
@@ -153,6 +170,9 @@ Dziesięć nastrojów, każdy z własną małą animacją:
 - **Mniej tokenów.** Praktyczne wskazówki o `/compact`, świeżych sesjach, `CLAUDE.md`, trybie planu, subagentach, cache promptów i o tym, dlaczego długie wyniki narzędzi szkodzą.
 - **Dbaj o siebie.** Delikatne przypomnienie o przerwie mniej więcej co 45 minut oraz porady o oczach, postawie, nawodnieniu, śnie i skupieniu, pisane dla ludzi siedzących cały dzień przy komputerze.
 - **Bądź lepszy w tym, co robisz.** Krótkie, uczciwe rady o debugowaniu, code review, commitach, testach, higienie bezpieczeństwa i pracy z innymi ludźmi.
+- **Porady dopasowane do pracy.** Krab zauważa, czy debugujesz, testujesz, refaktoryzujesz, czytasz kod, pracujesz z gitem albo szukasz informacji, i dobiera do tego wskazówki.
+- **Twój dzień w skrócie.** Odpowiedzi, sesje i szacowany koszt z dzisiaj, zapisywane tylko na Twoim komputerze.
+- **Dopasuj do siebie.** Pomarańczowy, zielony, fioletowy albo turkusowy, w całym motywie i u kraba.
 - **Postać, a nie dashboard.** Krab ma nastroje. Pracuje, czyta, testuje, krzywi się przy błędach, cieszy się z gotowej odpowiedzi, panikuje przy prawie pełnym kontekście i zasypia, gdy odejdziesz.
 - **Mówi w Twoim języku.** Po polsku i po angielsku, a może też iść za językiem, w którym piszesz.
 - **Cichy i lekki.** Proste, skokowe animacje, bez odpytywania, bez połączeń sieciowych, z łagodniejszym trybem dla osób, które wolą mniej ruchu.
@@ -165,13 +185,15 @@ Dziesięć nastrojów, każdy z własną małą animacją:
 | Trend | `Kontekst rośnie: +9% przez ostatnie 3 odp.` |
 | Ostrzeżenie | `Kontekst 87%. Zrób /compact albo zacznij nową sesję!` |
 | Wskazówka sytuacyjna | `Cache promptu wygasł: następna odpowiedź kosztuje trochę więcej` |
+| Rada do bieżącej pracy | `Debugujesz? Najpierw odtwórz błąd, potem zmieniaj jedną rzecz naraz.` |
+| Twój dzień | `Dziś: 14 odpowiedzi, sesji: 2, koszt ok. $1.35` |
 | Przypomnienie o przerwie | `Około 45 minut za Tobą. Krótka przerwa teraz oszczędzi godzinę mglistego debugowania.` |
 | Rada dla IT | `Zmieniaj jedną rzecz naraz. Inaczej nie będziesz wiedzieć, co zadziałało.` |
 | Dobrostan | `Przerwa dla oczu: spójrz na coś oddalonego o 6 metrów przez 20 sekund.` |
 | Ciekawostka | `Ciekawostka: do okna kontekstu wlicza się cała rozmowa, razem z wynikami narzędzi.` |
 | Odrobina charakteru | `Nie jestem marudny. Jestem po prostu dobrze opancerzony.` |
 
-Jest około **290 linii na język**. Linie pochodzą z worka losowania, więc zobaczysz wszystkie, zanim którakolwiek się powtórzy.
+Jest ponad **320 linii na język**. Linie pochodzą z worka losowania, więc zobaczysz wszystkie, zanim którakolwiek się powtórzy.
 
 ### Nastroje kraba
 
@@ -206,6 +228,7 @@ W aplikacji desktopowej: kliknij **+** obok pola wiadomości, wybierz **Plugins*
 
 | Ustawienie | Wartości | Domyślnie | Co robi |
 | --- | --- | --- | --- |
+| `accent` | `orange`, `green`, `purple`, `cyan` | `orange` | Kolor motywu i kraba |
 | `background` | `crab`, `stars`, `dark` | `crab` | Przyciemniony krab i gwiazdy, same gwiazdy albo zwykłe ciemne tło |
 | `language` | `auto`, `en`, `pl` | `auto` | `auto` idzie za językiem Twoich wiadomości |
 | `wellbeing` | `true`, `false` | `true` | Włącza i wyłącza przypomnienia o przerwach oraz linie o dobrostanie |
@@ -215,7 +238,7 @@ Przycisk **Dalej** pokazuje kolejną linię, **Ukryj** chowa kraba, a **Pokaż k
 ### Warto wiedzieć
 
 - **Nie zużywa Twoich tokenów.** Krab nigdy nie wywołuje modelu. Czyta tylko liczby, które sesja już ma.
-- **Niczego nigdzie nie wysyła.** Żadnych połączeń sieciowych ani analityki. Wszystko zostaje na Twoim komputerze.
+- **Niczego nigdzie nie wysyła.** Żadnych połączeń sieciowych ani analityki. Wszystko zostaje na Twoim komputerze, łącznie z dzisiejszymi sumami.
 - **Koszt to szacunek.** Liczony lokalnie według cen katalogowych. Na subskrypcji może nie pokazywać nic. Liczy się Twój prawdziwy rachunek.
 - **Gdzie działa.** Pasek z krabem jest rysowany w aplikacji desktopowej Claude. Motyw kolorystyczny działa też na obsługiwanych powierzchniach. Terminal nie rysuje motywów.
 - **Linie o dobrostanie to ogólne wskazówki, nie porady medyczne.** Jeśli coś długo boli, zajrzyj do specjalisty.

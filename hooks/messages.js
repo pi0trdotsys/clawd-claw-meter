@@ -771,4 +771,112 @@ const pl = {
   ],
 }
 
+// ---------- work-type tips and the daily line ----------
+// The crab guesses what kind of work you are doing from the last tool calls and picks a matching tip.
+
+en.fmt.dayLine = (turns, sessions, usd) => `Today so far: ${turns} replies, ${sessions} session${sessions === 1 ? '' : 's'}, about $${usd.toFixed(2)}`
+pl.fmt.dayLine = (turns, sessions, usd) => `Dziś: ${turns} odpowiedzi, sesji: ${sessions}, koszt ok. $${usd.toFixed(2)}`
+
+en.work = {
+  debug: [
+    'Debugging? Reproduce it first, then change one thing at a time.',
+    'Paste the exact error message, not a description of it. It saves a round trip.',
+    'Bisect: halve the search space (git bisect, or comment out half the code).',
+    'Explain the bug out loud, to me or to a rubber duck. Half of bugs fall out right there.',
+    "When a fix 'should work' but doesn't, check you're running the code you think you are.",
+    'Write the failing test first: it proves the fix and keeps the bug from coming back.',
+  ],
+  testing: [
+    'Testing: one behaviour per test, and a name that reads like a sentence.',
+    "A flaky test is a bug report. Don't just re-run it until it goes green.",
+    'Test the edges: empty, one, many, and the thing nobody expected.',
+    'Fast tests get run. If the suite takes minutes, split out a quick smoke set.',
+    'Mock at the boundary (network, clock, disk), not in the middle of your own code.',
+    "Red, green, refactor. Don't skip the third step.",
+  ],
+  refactor: [
+    'Refactoring: keep behaviour fixed and commit in small steps you can revert.',
+    'Rename first. A good name often removes the need for a comment.',
+    "Don't refactor and add features in one commit. Reviewers will thank you.",
+    'Delete dead code. Git remembers it for you.',
+    "If you can't test it, wrap it in a test before you restructure it.",
+    'Three similar lines are fine. Abstract on the third real duplicate, not the first.',
+  ],
+  explore: [
+    'Reading unfamiliar code: start at the entry point and follow one path end to end.',
+    'Take notes while you read. Future you has no memory of this either.',
+    "Search for how it's used before changing how it works.",
+    'Tests are the best documentation of what the code is supposed to do.',
+    "git log and git blame explain the 'why' that the code can't.",
+    "Don't read everything. Ask a precise question and read only what answers it.",
+  ],
+  git: [
+    'Commit messages: say why, not what. The diff already shows what.',
+    'Small, focused commits make review and revert painless.',
+    'Before you push, glance at git diff --staged. It catches stray debug lines.',
+    'Pull or rebase before a long task, not after you finish it.',
+    'Never force-push a shared branch. On your own, use --force-with-lease.',
+    'Branch names that say what and why save someone a question later.',
+  ],
+  research: [
+    'Researching? Check the date on the source. Old answers age badly in fast-moving tools.',
+    'Prefer the official docs, then the source code, then blog posts.',
+    "Write the link next to the fact, or you'll never find it again.",
+    'Two independent sources beat one confident one.',
+    'Time-box the search: 20 minutes, then ask someone or try a small experiment.',
+    'Try the snippet in a scratch file before pasting it into the project.',
+  ],
+}
+
+pl.work = {
+  debug: [
+    'Debugujesz? Najpierw odtwórz błąd, potem zmieniaj jedną rzecz naraz.',
+    'Wklej dokładny komunikat błędu, nie jego opis. Oszczędzisz jedną rundę pytań.',
+    'Dziel i zwyciężaj: zmniejsz o połowę obszar poszukiwań (git bisect albo zakomentuj pół kodu).',
+    'Opowiedz błąd na głos, mnie albo gumowej kaczce. Połowa błędów wychodzi już wtedy.',
+    'Poprawka "powinna działać", a nie działa? Sprawdź, czy uruchamiasz ten kod, który myślisz.',
+    'Zacznij od testu, który pada: dowodzi poprawki i pilnuje, żeby błąd nie wrócił.',
+  ],
+  testing: [
+    'Testy: jedno zachowanie na test i nazwa, którą da się przeczytać jak zdanie.',
+    'Niestabilny test to zgłoszenie błędu. Nie odpalaj go w kółko do zielonego.',
+    'Testuj brzegi: pusto, jeden, wiele i to, czego nikt się nie spodziewał.',
+    'Szybkie testy się uruchamia. Jeśli zestaw trwa minuty, wydziel krótki test dymny.',
+    'Mockuj na granicy (sieć, zegar, dysk), a nie w środku własnego kodu.',
+    'Czerwony, zielony, refaktor. Nie pomijaj trzeciego kroku.',
+  ],
+  refactor: [
+    'Refaktoryzacja: zachowanie bez zmian i małe commity, które można cofnąć.',
+    'Zacznij od zmiany nazw. Dobra nazwa często zastępuje komentarz.',
+    'Nie mieszaj refaktoryzacji z nową funkcją w jednym commicie. Recenzent Ci podziękuje.',
+    'Usuń martwy kod. Git go za Ciebie zapamięta.',
+    'Nie da się go przetestować? Otocz go testem, zanim zaczniesz przebudowę.',
+    'Trzy podobne linie to nie problem. Wydzielaj przy trzecim prawdziwym powtórzeniu, nie przy pierwszym.',
+  ],
+  explore: [
+    'Czytasz obcy kod: zacznij od punktu wejścia i przejdź jedną ścieżkę do końca.',
+    'Rób notatki w trakcie czytania. Przyszły Ty też tego nie będzie pamiętał.',
+    'Sprawdź, jak coś jest używane, zanim zmienisz, jak działa.',
+    'Testy to najlepsza dokumentacja tego, co kod ma robić.',
+    'git log i git blame tłumaczą "dlaczego", którego kod nie powie.',
+    'Nie czytaj wszystkiego. Zadaj konkretne pytanie i czytaj tylko to, co na nie odpowiada.',
+  ],
+  git: [
+    'Opis commita: napisz dlaczego, nie co. Co widać w diffie.',
+    'Małe, skupione commity ułatwiają przegląd i cofanie.',
+    'Przed pushem zerknij na git diff --staged. Wyłapie zbłąkane logi debugowe.',
+    'Zrób pull lub rebase przed długim zadaniem, nie po jego skończeniu.',
+    'Nigdy force-push na wspólną gałąź. Na własnej używaj --force-with-lease.',
+    'Nazwa gałęzi mówiąca co i po co oszczędza komuś pytanie.',
+  ],
+  research: [
+    'Szukasz informacji? Sprawdź datę źródła. Stare odpowiedzi szybko tracą ważność w szybkich narzędziach.',
+    'Najpierw oficjalna dokumentacja, potem kod źródłowy, na końcu blogi.',
+    'Zapisz link obok faktu, bo potem go nie znajdziesz.',
+    'Dwa niezależne źródła są lepsze niż jedno pewne siebie.',
+    'Ogranicz czas szukania: 20 minut, potem zapytaj kogoś albo zrób mały eksperyment.',
+    'Wypróbuj fragment kodu w pliku roboczym, zanim wkleisz go do projektu.',
+  ],
+}
+
 export const LANGS = { en, pl }
