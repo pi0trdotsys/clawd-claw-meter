@@ -21,6 +21,24 @@
 
 Ever hit a usage limit in the middle of a task? Or watched your context window quietly fill up until the answers got worse? **Claw Meter** puts a small, animated orange crab above your message box. It talks in a speech bubble, shows you what is going on, and gives you a nudge before things get expensive. It also makes your whole Claude desktop app look like a cosy late-night terminal.
 
+### See it in action
+
+The crab and its speech bubble live right above your message box:
+
+![The bubble cycling through tips, numbers, warnings and sleep](assets/crab-bubbles.gif)
+
+Numbers when things are calm, a warning when context is nearly full:
+
+| Everyday numbers | A warning |
+| --- | --- |
+| ![Context and token usage in the bubble](assets/bar-numbers.png) | ![A panicking crab warning about 88% context](assets/bar-warning.png) |
+
+Ten moods, each with its own little animation:
+
+![The crab's ten moods, animated](assets/crab-moods.gif)
+
+> These are previews rendered from the plugin's own drawing code in a mock chat window, so you can see the animations and wording before you install. Colours and spacing in the real app can differ slightly.
+
 ### Why you will like it
 
 - **See your usage at a glance.** Context fill in percent and tokens, your 5-hour and 7-day limits with time to reset, the last reply's size, and an estimated session cost. No commands, no digging.
@@ -109,6 +127,24 @@ MIT. See [LICENSE](LICENSE).
 ## Polski
 
 Zdarzyło Ci się trafić na limit w połowie zadania? Albo patrzeć, jak okno kontekstu po cichu się zapełnia, aż odpowiedzi robią się gorsze? **Claw Meter** stawia nad polem wiadomości małego, animowanego, pomarańczowego kraba. Mówi w dymku, pokazuje, co się dzieje, i szturcha Cię, zanim zrobi się drogo. Przy okazji zamienia całą aplikację desktopową Claude w przytulny, nocny terminal.
+
+### Zobacz, jak działa
+
+Krab i jego dymek mieszkają tuż nad polem wiadomości:
+
+![Dymek przechodzący przez porady, liczby, ostrzeżenia i sen](assets/crab-bubbles.gif)
+
+Liczby, gdy jest spokojnie, i ostrzeżenie, gdy kontekst jest prawie pełny (tutaj po polsku, w nocy):
+
+| Po polsku, nocą | Ostrzeżenie |
+| --- | --- |
+| ![Krab z czapką nocną i polskim powitaniem](assets/bar-pl.png) | ![Spanikowany krab ostrzegający o 88% kontekstu](assets/bar-warning.png) |
+
+Dziesięć nastrojów, każdy z własną małą animacją:
+
+![Dziesięć nastrojów kraba, animowane](assets/crab-moods.gif)
+
+> To podglądy wyrenderowane z kodu rysującego samej wtyczki w makiecie okna czatu, żebyś mógł zobaczyć animacje i teksty przed instalacją. Kolory i odstępy w prawdziwej aplikacji mogą się nieznacznie różnić.
 
 ### Dlaczego Ci się spodoba
 
