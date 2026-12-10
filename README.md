@@ -13,7 +13,7 @@
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-orange)
 ![Languages: EN + PL](https://img.shields.io/badge/languages-EN%20%2B%20PL-d97757)
-![Version 0.8.0](https://img.shields.io/badge/version-0.8.0-7ed957)
+![Version 0.9.0](https://img.shields.io/badge/version-0.9.0-7ed957)
 ![About 580 lines of crab](https://img.shields.io/badge/crab%20lines-650%2B-ff8a2b)
 
 </div>
@@ -51,10 +51,10 @@ Four colour themes (`accent` setting), and the crab matches:
 - **See your usage at a glance.** Context fill in percent and tokens, your 5-hour and 7-day limits with time to reset, the last reply's size, and an estimated session cost. No commands, no digging.
 - **No more surprises.** The crab warns you at 70% and 85% context, at 75% and 90% of your limits, and as the estimated cost grows. Warnings come once, not on repeat.
 - **Spend fewer tokens.** Practical tips about `/compact`, fresh sessions, `CLAUDE.md`, plan mode, subagents, prompt caching and why long tool output hurts.
-- **Look after yourself.** A gentle break reminder about every 45 minutes, plus eye, posture, hydration, sleep and focus tips written for people who sit at a computer all day.
+- **Look after yourself.** A gentle break reminder (every 45 minutes by default, your choice), plus eye, posture, hydration, sleep and focus tips written for people who sit at a computer all day.
 - **Get better at your job.** Short, honest advice on debugging, code review, commits, testing, security hygiene and working with other humans.
 - **Tips that fit what you are doing.** The crab notices whether you are debugging, testing, refactoring, exploring code, working with git or researching, and picks advice for that.
-- **Your day at a glance.** Replies, sessions and estimated cost so far today, kept on your machine only.
+- **Your day at a glance.** Replies, sessions and estimated cost so far today, plus your average over the last seven days, kept on your machine only.
 - **Make it yours.** Orange, green, purple or cyan, for the whole theme and the crab.
 - **A character, not a dashboard.** The crab has moods. It works, reads, tests, winces at errors, cheers when a reply is done, panics when context is nearly full, and falls asleep when you leave.
 - **Speaks your language.** English and Polish, and it can follow the language you write in.
@@ -70,7 +70,8 @@ Four colour themes (`accent` setting), and the crab matches:
 | A situational tip | `Prompt cache expired: the next reply costs a bit more` |
 | Advice for your current work | `Debugging? Reproduce it first, then change one thing at a time.` |
 | Your day | `Today so far: 14 replies, 2 sessions, about $1.35` |
-| A break reminder | `About 45 minutes in. A short break now saves an hour of foggy debugging later.` |
+| Your week | `Last 7 days: about 38 replies and $2.10 a day` |
+| A break reminder | `A while since your last break. A short one now saves an hour of foggy debugging later.` |
 | IT advice | `Change one thing at a time when debugging. Otherwise you will not know what worked.` |
 | Well-being | `Eye break: look at something 20 feet away for 20 seconds.` |
 | A fun fact | `Fun fact: the whole conversation, tool output included, counts toward the context window.` |
@@ -115,6 +116,7 @@ In the desktop app: click **+** next to the prompt box, choose **Plugins**, **Ad
 | `background` | `crab`, `stars`, `dark` | `crab` | A dimmed crab and stars, stars only, or a plain dark background |
 | `language` | `auto`, `en`, `pl` | `auto` | `auto` follows the language of your messages |
 | `wellbeing` | `true`, `false` | `true` | Turns break reminders and well-being lines on or off |
+| `breakEvery` | `off`, `30`, `45`, `60`, `90` | `45` | Minutes between break reminders |
 
 The **Next** button shows another line, **Hide** tucks the crab away, and **Show the crab** brings it back.
 
@@ -130,6 +132,8 @@ The **Next** button shows another line, **Hide** tucks the crab away, and **Show
 ### Make it yours
 
 All the words live in one file: [`hooks/messages.js`](hooks/messages.js). Add a line to a list, or add a whole new language next to `en` and `pl`. Pull requests with new lines (especially new languages) are welcome.
+
+Run the checks with `node --test`. They make sure both languages have the same lists, no line is repeated, lines fit the bubble, and the manifests agree.
 
 ### License
 
@@ -168,10 +172,10 @@ Cztery kolory (ustawienie `accent`), a krab dopasowuje się do motywu:
 - **Zużycie jednym rzutem oka.** Zapełnienie kontekstu w procentach i tokenach, limity 5-godzinny i 7-dniowy z czasem do resetu, rozmiar ostatniej odpowiedzi i szacowany koszt sesji. Bez komend i szukania.
 - **Koniec niespodzianek.** Krab ostrzega przy 70% i 85% kontekstu, przy 75% i 90% limitów oraz gdy rośnie szacowany koszt. Ostrzeżenia pojawiają się raz, nie w kółko.
 - **Mniej tokenów.** Praktyczne wskazówki o `/compact`, świeżych sesjach, `CLAUDE.md`, trybie planu, subagentach, cache promptów i o tym, dlaczego długie wyniki narzędzi szkodzą.
-- **Dbaj o siebie.** Delikatne przypomnienie o przerwie mniej więcej co 45 minut oraz porady o oczach, postawie, nawodnieniu, śnie i skupieniu, pisane dla ludzi siedzących cały dzień przy komputerze.
+- **Dbaj o siebie.** Delikatne przypomnienie o przerwie (domyślnie co 45 minut, do wyboru) oraz porady o oczach, postawie, nawodnieniu, śnie i skupieniu, pisane dla ludzi siedzących cały dzień przy komputerze.
 - **Bądź lepszy w tym, co robisz.** Krótkie, uczciwe rady o debugowaniu, code review, commitach, testach, higienie bezpieczeństwa i pracy z innymi ludźmi.
 - **Porady dopasowane do pracy.** Krab zauważa, czy debugujesz, testujesz, refaktoryzujesz, czytasz kod, pracujesz z gitem albo szukasz informacji, i dobiera do tego wskazówki.
-- **Twój dzień w skrócie.** Odpowiedzi, sesje i szacowany koszt z dzisiaj, zapisywane tylko na Twoim komputerze.
+- **Twój dzień w skrócie.** Odpowiedzi, sesje i szacowany koszt z dzisiaj oraz średnia z ostatnich siedmiu dni, zapisywane tylko na Twoim komputerze.
 - **Dopasuj do siebie.** Pomarańczowy, zielony, fioletowy albo turkusowy, w całym motywie i u kraba.
 - **Postać, a nie dashboard.** Krab ma nastroje. Pracuje, czyta, testuje, krzywi się przy błędach, cieszy się z gotowej odpowiedzi, panikuje przy prawie pełnym kontekście i zasypia, gdy odejdziesz.
 - **Mówi w Twoim języku.** Po polsku i po angielsku, a może też iść za językiem, w którym piszesz.
@@ -187,7 +191,8 @@ Cztery kolory (ustawienie `accent`), a krab dopasowuje się do motywu:
 | Wskazówka sytuacyjna | `Cache promptu wygasł: następna odpowiedź kosztuje trochę więcej` |
 | Rada do bieżącej pracy | `Debugujesz? Najpierw odtwórz błąd, potem zmieniaj jedną rzecz naraz.` |
 | Twój dzień | `Dziś: 14 odpowiedzi, sesji: 2, koszt ok. $1.35` |
-| Przypomnienie o przerwie | `Około 45 minut za Tobą. Krótka przerwa teraz oszczędzi godzinę mglistego debugowania.` |
+| Twój tydzień | `Ostatnie dni (7): średnio 38 odpowiedzi i $2.10 dziennie` |
+| Przypomnienie o przerwie | `Minęło sporo czasu od ostatniej przerwy. Krótka przerwa teraz oszczędzi godzinę mglistego debugowania.` |
 | Rada dla IT | `Zmieniaj jedną rzecz naraz. Inaczej nie będziesz wiedzieć, co zadziałało.` |
 | Dobrostan | `Przerwa dla oczu: spójrz na coś oddalonego o 6 metrów przez 20 sekund.` |
 | Ciekawostka | `Ciekawostka: do okna kontekstu wlicza się cała rozmowa, razem z wynikami narzędzi.` |
@@ -232,6 +237,7 @@ W aplikacji desktopowej: kliknij **+** obok pola wiadomości, wybierz **Plugins*
 | `background` | `crab`, `stars`, `dark` | `crab` | Przyciemniony krab i gwiazdy, same gwiazdy albo zwykłe ciemne tło |
 | `language` | `auto`, `en`, `pl` | `auto` | `auto` idzie za językiem Twoich wiadomości |
 | `wellbeing` | `true`, `false` | `true` | Włącza i wyłącza przypomnienia o przerwach oraz linie o dobrostanie |
+| `breakEvery` | `off`, `30`, `45`, `60`, `90` | `45` | Co ile minut przypominać o przerwie |
 
 Przycisk **Dalej** pokazuje kolejną linię, **Ukryj** chowa kraba, a **Pokaż kraba** go przywraca.
 
@@ -247,6 +253,8 @@ Przycisk **Dalej** pokazuje kolejną linię, **Ukryj** chowa kraba, a **Pokaż k
 ### Dopasuj do siebie
 
 Wszystkie teksty są w jednym pliku: [`hooks/messages.js`](hooks/messages.js). Dodaj linię do listy albo cały nowy język obok `en` i `pl`. Pull requesty z nowymi liniami (zwłaszcza nowymi językami) są mile widziane.
+
+Testy uruchomisz poleceniem `node --test`. Pilnują, żeby oba języki miały te same listy, żadna linia się nie powtarzała, linie mieściły się w dymku, a manifesty były zgodne.
 
 ### Licencja
 

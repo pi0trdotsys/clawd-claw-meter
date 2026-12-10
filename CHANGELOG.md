@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.9.0
+- New `breakEvery` setting: break reminders every 30, 45, 60 or 90 minutes, or off.
+- A short history in the bubble: your average replies and estimated cost per day over the last seven days.
+- Break lines no longer name a fixed number of minutes, so they fit any interval.
+- The repository now runs automatic checks on every push: English and Polish must stay in step, manifests must agree, and the rules for work-type detection and the day history have tests.
+
 ## 0.8.0
 - Four colour themes with the `accent` setting: orange (default), green, purple and cyan. The theme, backdrop and crab all follow it.
 - Tips that fit your current work: the crab guesses from recent tool calls whether you are debugging, testing, refactoring, exploring code, using git or researching, and shows matching advice (36 new lines per language).

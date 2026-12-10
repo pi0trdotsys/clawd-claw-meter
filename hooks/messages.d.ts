@@ -42,6 +42,7 @@ export type Messages = {
     toastRate75: (pct: number, name: string, reset: string) => string
     toastCost: (threshold: number) => string
     dayLine: (turns: number, sessions: number, usd: number) => string
+    weekLine: (days: number, turns: number, usd: number) => string
   }
   greet: { morning: string[]; day: string[]; evening: string[]; night: string[] }
   tips: string[]

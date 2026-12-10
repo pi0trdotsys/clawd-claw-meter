@@ -278,7 +278,7 @@ const en = {
   breaks: [
     'You have been at it a while. Stand up, stretch, drink some water.',
     'Break time! Look away from the screen for 20 seconds, then walk for two minutes.',
-    'About 45 minutes in. A short break now saves an hour of foggy debugging later.',
+    'A while since your last break. A short one now saves an hour of foggy debugging later.',
     'Time for a stretch: shoulders, neck, wrists, back. Do not skip the wrists.',
     'Pause. Get some water, look out of a window and breathe.',
     'Your eyes have been working hard. Try the 20-20-20 rule right now.',
@@ -663,7 +663,7 @@ const pl = {
   breaks: [
     'Siedzisz już jakiś czas. Wstań, rozciągnij się, napij się wody.',
     'Czas na przerwę! Oderwij wzrok od ekranu na 20 sekund, a potem przejdź się przez dwie minuty.',
-    'Około 45 minut za Tobą. Krótka przerwa teraz oszczędzi godzinę mglistego debugowania.',
+    'Minęło sporo czasu od ostatniej przerwy. Krótka przerwa teraz oszczędzi godzinę mglistego debugowania.',
     'Czas na rozciąganie: barki, kark, nadgarstki, plecy. Nie pomijaj nadgarstków.',
     'Pauza. Weź wodę, wyjrzyj przez okno i oddychaj.',
     'Twoje oczy ciężko pracują. Spróbuj reguły 20-20-20 od razu.',
@@ -878,5 +878,8 @@ pl.work = {
     'Wypróbuj fragment kodu w pliku roboczym, zanim wkleisz go do projektu.',
   ],
 }
+
+en.fmt.weekLine = (days, turns, usd) => `Last ${days} day${days === 1 ? '' : 's'}: about ${turns} replies and $${usd.toFixed(2)} a day`
+pl.fmt.weekLine = (days, turns, usd) => `Ostatnie dni (${days}): średnio ${turns} odpowiedzi i $${usd.toFixed(2)} dziennie`
 
 export const LANGS = { en, pl }

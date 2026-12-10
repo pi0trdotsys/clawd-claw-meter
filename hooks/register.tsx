@@ -3,7 +3,9 @@ import type { Register, SessionRateLimit, ThemeSetArgs, TurnUsage } from 'claude
 
 import { makeColors } from './make-colors.js'
 import { LANGS } from './messages.js'
-import type { Lang, WorkKind } from './messages.js'
+import type { Lang } from './messages.js'
+import { archiveDay, averages, breakMs, classifyWork, dayKey } from './logic.js'
+import type { PastDay } from './logic.js'
 
 // Phosphor colours on a dark tinted background, with a little pixel crab that talks.
 type AccentName = 'orange' | 'green' | 'purple' | 'cyan'
@@ -292,19 +294,19 @@ const detect = (text: string): Lang | undefined => {
   return words.some(w => PL_WORDS.has(w)) ? 'pl' : 'en'
 }
 
-const BREAK_EVERY_MS = 45 * 60 * 1000
 
 // Today's totals, kept on this machine only (plugin store), reset when the date changes.
 type Day = { date: string; turns: number; sessions: number; usd: number; sid: string; sidUsd: number }
 
-const todayKey = (): string => {
-  const d = new Date()
-  const two = (v: number) => String(v).padStart(2, '0')
-
-  return `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}`
-}
+const todayKey = (): string => dayKey()
 
 const blankDay = (): Day => ({ date: todayKey(), turns: 0, sessions: 0, usd: 0, sid: '', sidUsd: 0 })
+
+const isPast = (v: unknown): v is PastDay => {
+  const d = v as PastDay | undefined
+
+  return d !== undefined && d !== null && typeof d.date === 'string' && typeof d.turns === 'number' && typeof d.usd === 'number'
+}
 
 const isDay = (v: unknown): v is Day => {
   const d = v as Day | undefined
@@ -318,6 +320,7 @@ export const register: Register = (on, options) => {
   const rawLang = String(options.language ?? 'auto')
   const langMode: 'auto' | Lang = rawLang === 'en' || rawLang === 'pl' ? rawLang : 'auto'
   const wellbeing = options.wellbeing !== false
+  const breakEveryMs = breakMs(options.breakEvery)
   const rawAccent = String(options.accent ?? 'orange')
   const accent: AccentName = rawAccent === 'green' || rawAccent === 'purple' || rawAccent === 'cyan' ? rawAccent : 'orange'
   const P = PALS[accent]
@@ -349,10 +352,12 @@ export const register: Register = (on, options) => {
   let sessionId = ''
   let lastBreak = Date.now()
   let day: Day = blankDay()
+  let past: PastDay[] = []
   const recent: string[] = []
 
   const rollover = () => {
     if (day.date !== todayKey()) {
+      past = archiveDay(past, day)
       day = { ...blankDay(), sessions: 1, sid: sessionId, sidUsd: usd }
     }
   }
@@ -363,19 +368,7 @@ export const register: Register = (on, options) => {
     if (recent.length > 12) recent.shift()
   }
 
-  const count = (kind: string): number => recent.filter(k => k === kind).length
-
-  const workKind = (): WorkKind | undefined => {
-    if (recent.length < 4) return undefined
-    if (count('error') >= 2) return 'debug'
-    if (count('test') >= 3) return 'testing'
-    if (count('git') >= 3) return 'git'
-    if (count('web') >= 3) return 'research'
-    if (count('edit') >= 4) return 'refactor'
-    if (count('read') >= 5 && count('edit') <= 1) return 'explore'
-
-    return undefined
-  }
+  const workKind = () => classifyWork(recent)
 
   // A shuffle bag: every line once before any repeats.
   let bag: string[] = []
@@ -500,6 +493,9 @@ export const register: Register = (on, options) => {
     if (usd > 0) parts.push(f.costLine(usd))
     if (lastTurn !== undefined) parts.push(f.lastTurn(lastTurn.inK, lastTurn.out))
     if (day.turns > 0) parts.push(f.dayLine(day.turns, Math.max(1, day.sessions), day.usd))
+    const avg = averages(past)
+
+    if (avg !== undefined) parts.push(f.weekLine(avg.days, avg.turns, avg.usd))
 
     // Situational tips.
     if (isCacheWarm === true) parts.push(f.cacheWarm)
@@ -526,7 +522,7 @@ export const register: Register = (on, options) => {
     if (alerts.length > 0 && n % 3 !== 0) return alerts[n % alerts.length]!
 
     // A gentle break reminder roughly every 45 minutes.
-    if (wellbeing && Date.now() - lastBreak >= BREAK_EVERY_MS) {
+    if (wellbeing && breakEveryMs > 0 && Date.now() - lastBreak >= breakEveryMs) {
       lastBreak = Date.now()
 
       return oneOf(L().breaks)
@@ -597,9 +593,15 @@ export const register: Register = (on, options) => {
     }
 
     try {
+      const savedPast = await $.store.get('days')
+
+      if (Array.isArray(savedPast)) past = savedPast.filter(isPast)
       const savedDay = await $.store.get('day')
 
-      if (isDay(savedDay) && savedDay.date === todayKey()) day = savedDay
+      if (isDay(savedDay)) {
+        day = savedDay
+        rollover()
+      }
     } catch {
       // start the day fresh
     }
@@ -609,6 +611,7 @@ export const register: Register = (on, options) => {
       day.sidUsd = 0
       try {
         await $.store.set('day', day)
+      await $.store.set('days', past)
       } catch {
         // stats are a nicety
       }
@@ -762,6 +765,7 @@ export const register: Register = (on, options) => {
     day.turns += 1
     try {
       await $.store.set('day', day)
+      await $.store.set('days', past)
     } catch {
       // stats are a nicety
     }
