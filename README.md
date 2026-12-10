@@ -100,7 +100,14 @@ There are more than **450 lines per language**. Lines come from a shuffle bag, s
 
 ### Install
 
-In a terminal Claude Code session:
+**Easiest, no commands.** Download the installer, double-click it, press the button:
+
+- Windows: [Install-ClawMeter.cmd](https://github.com/pi0trdotsys/clawd-claw-meter/releases/latest/download/Install-ClawMeter.cmd)
+- macOS: [Install-ClawMeter-macOS.zip](https://github.com/pi0trdotsys/clawd-claw-meter/releases/latest/download/Install-ClawMeter-macOS.zip) (unzip first)
+
+It finds the Claude app, installs the plugin, and tells you to restart Claude. Your system may ask you to confirm once, because the files are not signed (details in [installer/README.md](installer/README.md)).
+
+**With a command.** In a terminal Claude Code session:
 
 ```
 /plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter
@@ -227,7 +234,14 @@ Jest ponad **450 linii na język**. Linie pochodzą z worka losowania, więc zob
 
 ### Instalacja
 
-W terminalowej sesji Claude Code:
+**Najprościej, bez komend.** Pobierz instalator, kliknij go dwa razy i naciśnij przycisk:
+
+- Windows: [Install-ClawMeter.cmd](https://github.com/pi0trdotsys/clawd-claw-meter/releases/latest/download/Install-ClawMeter.cmd)
+- macOS: [Install-ClawMeter-macOS.zip](https://github.com/pi0trdotsys/clawd-claw-meter/releases/latest/download/Install-ClawMeter-macOS.zip) (najpierw rozpakuj)
+
+Znajdzie aplikację Claude, zainstaluje wtyczkę i poprosi o ponowne uruchomienie Claude. System może poprosić o jednorazowe potwierdzenie, bo pliki nie są podpisane (szczegóły w [installer/README.md](installer/README.md)).
+
+**Komendą.** W terminalowej sesji Claude Code:
 
 ```
 /plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter

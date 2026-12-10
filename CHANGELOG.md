@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- Double-click installers for Windows (`Install-ClawMeter.cmd`) and macOS (`Install-ClawMeter-macOS.zip`), attached to releases. They are not part of the plugin, so the plugin version is unchanged.
+
 ## 0.11.0
 - About 130 new lines per language, so the library now holds more than 450 per language.
 - Three new kinds of lines: prompting tips (how to ask for better answers), commands and shortcuts (Esc, @, !, plan mode, hooks, custom slash commands) and security habits.
