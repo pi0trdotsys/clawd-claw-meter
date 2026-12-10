@@ -13,8 +13,8 @@
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-orange)
 ![Languages: EN + PL](https://img.shields.io/badge/languages-EN%20%2B%20PL-d97757)
-![Version 0.10.0](https://img.shields.io/badge/version-0.10.0-7ed957)
-![About 580 lines of crab](https://img.shields.io/badge/crab%20lines-650%2B-ff8a2b)
+![Version 0.11.0](https://img.shields.io/badge/version-0.11.0-7ed957)
+![About 900 lines of crab](https://img.shields.io/badge/crab%20lines-900%2B-ff8a2b)
 
 </div>
 
@@ -53,6 +53,7 @@ Four colour themes (`accent` setting), and the crab matches:
 - **Spend fewer tokens.** Practical tips about `/compact`, fresh sessions, `CLAUDE.md`, plan mode, subagents, prompt caching and why long tool output hurts.
 - **Look after yourself.** A gentle break reminder (every 45 minutes by default, your choice), plus eye, posture, hydration, sleep and focus tips written for people who sit at a computer all day.
 - **Get better at your job.** Short, honest advice on debugging, code review, commits, testing, security hygiene and working with other humans.
+- **Get better answers.** Prompting tips, handy commands and shortcuts, and safe habits for secrets and scripts.
 - **Tips that fit what you are doing.** The crab notices whether you are debugging, testing, refactoring, exploring code, working with git or researching, and picks advice for that.
 - **Your day at a glance.** Replies, sessions and estimated cost so far today, plus your average over the last seven days, kept on your machine only.
 - **Make it yours.** Orange, green, purple or cyan, for the whole theme and the crab.
@@ -75,11 +76,14 @@ Four colour themes (`accent` setting), and the crab matches:
 | An achievement | `Achievement unlocked: First green test` |
 | A break reminder | `A while since your last break. A short one now saves an hour of foggy debugging later.` |
 | IT advice | `Change one thing at a time when debugging. Otherwise you will not know what worked.` |
+| A prompting tip | `Give an example of the output you expect. One example beats a paragraph of description.` |
+| A shortcut | `Type @ and a name to point me at a file without pasting it.` |
+| A security habit | `Never paste secrets into a chat. Use placeholders and keep real keys in your environment.` |
 | Well-being | `Eye break: look at something 20 feet away for 20 seconds.` |
 | A fun fact | `Fun fact: the whole conversation, tool output included, counts toward the context window.` |
 | A little personality | `I am not crabby. I am just well-armoured.` |
 
-There are more than **320 lines per language**. Lines come from a shuffle bag, so you see all of them before any repeats.
+There are more than **450 lines per language**. Lines come from a shuffle bag, so you see all of them before any repeats.
 
 ### The crab's moods
 
@@ -176,6 +180,7 @@ Cztery kolory (ustawienie `accent`), a krab dopasowuje się do motywu:
 - **Mniej tokenów.** Praktyczne wskazówki o `/compact`, świeżych sesjach, `CLAUDE.md`, trybie planu, subagentach, cache promptów i o tym, dlaczego długie wyniki narzędzi szkodzą.
 - **Dbaj o siebie.** Delikatne przypomnienie o przerwie (domyślnie co 45 minut, do wyboru) oraz porady o oczach, postawie, nawodnieniu, śnie i skupieniu, pisane dla ludzi siedzących cały dzień przy komputerze.
 - **Bądź lepszy w tym, co robisz.** Krótkie, uczciwe rady o debugowaniu, code review, commitach, testach, higienie bezpieczeństwa i pracy z innymi ludźmi.
+- **Lepsze odpowiedzi.** Wskazówki, jak pisać prompty, przydatne komendy i skróty oraz bezpieczne nawyki wokół sekretów i skryptów.
 - **Porady dopasowane do pracy.** Krab zauważa, czy debugujesz, testujesz, refaktoryzujesz, czytasz kod, pracujesz z gitem albo szukasz informacji, i dobiera do tego wskazówki.
 - **Twój dzień w skrócie.** Odpowiedzi, sesje i szacowany koszt z dzisiaj oraz średnia z ostatnich siedmiu dni, zapisywane tylko na Twoim komputerze.
 - **Dopasuj do siebie.** Pomarańczowy, zielony, fioletowy albo turkusowy, w całym motywie i u kraba.
@@ -198,11 +203,14 @@ Cztery kolory (ustawienie `accent`), a krab dopasowuje się do motywu:
 | Osiągnięcie | `Osiągnięcie odblokowane: Pierwszy zielony test` |
 | Przypomnienie o przerwie | `Minęło sporo czasu od ostatniej przerwy. Krótka przerwa teraz oszczędzi godzinę mglistego debugowania.` |
 | Rada dla IT | `Zmieniaj jedną rzecz naraz. Inaczej nie będziesz wiedzieć, co zadziałało.` |
+| Wskazówka o promptach | `Podaj przykład oczekiwanego wyniku. Jeden przykład bije akapit opisu.` |
+| Skrót | `Wpisz @ i nazwę, by wskazać mi plik bez wklejania.` |
+| Nawyk bezpieczeństwa | `Nigdy nie wklejaj sekretów do czatu. Używaj zamienników, a prawdziwe klucze trzymaj w środowisku.` |
 | Dobrostan | `Przerwa dla oczu: spójrz na coś oddalonego o 6 metrów przez 20 sekund.` |
 | Ciekawostka | `Ciekawostka: do okna kontekstu wlicza się cała rozmowa, razem z wynikami narzędzi.` |
 | Odrobina charakteru | `Nie jestem marudny. Jestem po prostu dobrze opancerzony.` |
 
-Jest ponad **320 linii na język**. Linie pochodzą z worka losowania, więc zobaczysz wszystkie, zanim którakolwiek się powtórzy.
+Jest ponad **450 linii na język**. Linie pochodzą z worka losowania, więc zobaczysz wszystkie, zanim którakolwiek się powtórzy.
 
 ### Nastroje kraba
 

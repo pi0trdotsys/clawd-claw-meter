@@ -58,6 +58,9 @@ export type Messages = {
   oops: string[]
   busy: string[]
   sleepy: string[]
+  prompting: string[]
+  commands: string[]
+  security: string[]
   work: Record<WorkKind, string[]>
   achievements: Record<string, { name: string; desc: string }>
 }

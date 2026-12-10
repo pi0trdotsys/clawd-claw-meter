@@ -917,4 +917,336 @@ pl.achievements = {
   compact: { name: 'Chłodna głowa', desc: 'zbić kontekst poniżej 50% po przekroczeniu 85%' },
 }
 
+// ---------- more lines: usage tips, facts, IT, well-being, fun, prompting, commands, security ----------
+
+en.tips.push(
+  'Name your sessions by task. A clear title makes /resume painless.',
+  'Put build and test commands in CLAUDE.md so every session starts knowing them.',
+  'Ask for a plan before a big change. Fixing a plan is cheaper than fixing code.',
+  'Point me at the exact file or function. Less searching means fewer tokens.',
+  'Run /clear between unrelated tasks. Old context is a cost you keep paying.',
+  'Interrupt early with Esc if I am heading the wrong way. A short correction beats a long cleanup.',
+  'Break a big task into steps and verify each one before moving on.',
+  'Ask me to run the tests after every change, not just at the end.',
+  'Paste only the relevant part of a long log. The rest is noise that costs tokens.',
+  'Keep CLAUDE.md short and specific. A page of rules is read better than a book.',
+  'Use subagents for wide searches. They keep the noisy output out of your main context.',
+  'Tell me what done looks like. A clear finish line saves rounds of back and forth.',
+  'Start a fresh session when the topic changes. Carrying old context costs more than starting over.',
+  'Ask for a summary before you /compact, so the important decisions survive.',
+  'Prefer small, reviewable diffs. Big sweeping edits are hard to trust.',
+)
+
+pl.tips.push(
+  'Nazywaj sesje po zadaniu. Czytelny tytuł ułatwia /resume.',
+  'Wpisz komendy budowania i testów do CLAUDE.md, a każda sesja zacznie od ich znajomości.',
+  'Poproś o plan przed dużą zmianą. Poprawić plan jest taniej niż poprawiać kod.',
+  'Wskaż mi dokładny plik lub funkcję. Mniej szukania to mniej tokenów.',
+  'Zrób /clear między niezwiązanymi zadaniami. Stary kontekst to koszt, który płacisz dalej.',
+  'Przerwij mnie klawiszem Esc, jeśli idę w złą stronę. Krótka korekta bije długie sprzątanie.',
+  'Podziel duże zadanie na kroki i sprawdzaj każdy, zanim przejdziesz dalej.',
+  'Każ mi uruchamiać testy po każdej zmianie, a nie tylko na końcu.',
+  'Wklejaj tylko istotny fragment długiego logu. Reszta to szum, który kosztuje tokeny.',
+  'Trzymaj CLAUDE.md krótko i konkretnie. Stronę zasad czyta się lepiej niż księgę.',
+  'Używaj subagentów do szerokich poszukiwań. Trzymają hałaśliwe wyniki poza głównym kontekstem.',
+  'Powiedz mi, jak wygląda "gotowe". Jasna meta oszczędza rundy pytań.',
+  'Zacznij nową sesję, gdy zmienia się temat. Stary kontekst kosztuje więcej niż nowy początek.',
+  'Poproś o podsumowanie przed /compact, żeby ważne decyzje przetrwały.',
+  'Wybieraj małe, łatwe do przejrzenia zmiany. Wielkim, rozległym edycjom trudno ufać.',
+)
+
+en.facts.push(
+  'Fun fact: output tokens usually cost more than input tokens, so concise answers save money.',
+  'Fun fact: a token is roughly three to four characters of English text.',
+  'Fun fact: code often uses more tokens per line than prose, because of symbols and indentation.',
+  'Fun fact: a prompt that repeats the same beginning can be served from the cache, which is cheaper and faster.',
+  'Fun fact: the model has no memory between sessions beyond what is in the context and CLAUDE.md.',
+  'Fun fact: a bigger context window does not mean better answers. Focused context beats a full one.',
+  'Fun fact: in long conversations early instructions can fade. Repeat the key ones when it matters.',
+  'Fun fact: tool results count toward the context, so reading a huge file can fill it quickly.',
+  'Fun fact: your usage limits reset on a schedule, and the bubble shows how long until the next reset.',
+  'Fun fact: asking for a specific format (a list, a table, a diff) usually makes answers shorter and clearer.',
+  'Fun fact: crabs walk sideways because of how their legs bend. I just do it for style.',
+  'Fun fact: the same question phrased more precisely often gets a better answer for fewer tokens.',
+)
+
+pl.facts.push(
+  'Ciekawostka: tokeny wyjścia zwykle kosztują więcej niż tokeny wejścia, więc zwięzłe odpowiedzi oszczędzają pieniądze.',
+  'Ciekawostka: token to mniej więcej trzy, cztery znaki angielskiego tekstu.',
+  'Ciekawostka: kod często zużywa więcej tokenów na linię niż proza, przez symbole i wcięcia.',
+  'Ciekawostka: powtarzający się początek promptu może wyjść z cache, co jest tańsze i szybsze.',
+  'Ciekawostka: model nie pamięta niczego między sesjami poza tym, co jest w kontekście i w CLAUDE.md.',
+  'Ciekawostka: większe okno kontekstu to nie lepsze odpowiedzi. Skupiony kontekst bije pełny.',
+  'Ciekawostka: w długich rozmowach wczesne instrukcje mogą blaknąć. Powtórz kluczowe, gdy to ważne.',
+  'Ciekawostka: wyniki narzędzi wliczają się do kontekstu, więc odczyt ogromnego pliku szybko go zapełnia.',
+  'Ciekawostka: limity użycia odnawiają się według harmonogramu, a dymek pokazuje, ile zostało do resetu.',
+  'Ciekawostka: prośba o konkretny format (listę, tabelę, diff) zwykle skraca i uczytelnia odpowiedź.',
+  'Ciekawostka: kraby chodzą bokiem przez sposób, w jaki zginają się ich nogi. Ja robię to dla stylu.',
+  'Ciekawostka: to samo pytanie zadane precyzyjniej często daje lepszą odpowiedź za mniej tokenów.',
+)
+
+en.it.push(
+  'Write the test that reproduces the bug before you fix it.',
+  'Read the error message from the top. The first line usually names the real problem.',
+  'Keep functions small enough to name honestly.',
+  'Log the input and the decision, not just "here". Future you will be grateful.',
+  'Pin your dependency versions. Surprises belong at birthday parties, not in builds.',
+  'Make the happy path obvious and the failure path loud.',
+  'Code review is a conversation, not a verdict. Ask questions before giving orders.',
+  'Automate the thing you did by hand three times.',
+  'A flaky test is worse than no test. Fix it or delete it.',
+  'Write down why you made a decision. The code shows what, only you remember why.',
+  'Prefer boring technology. Novelty is a loan you repay in on-call hours.',
+  'Measure before you optimise. The slow part is rarely where you think.',
+  'Back up what you cannot recreate, and test the restore.',
+  'Keep secrets out of the repository. Rotate any key that ever touched a commit.',
+  'Small pull requests get reviewed faster and break less.',
+  'Stuck for 30 minutes? Explain the problem to someone. Or something.',
+)
+
+pl.it.push(
+  'Napisz test odtwarzający błąd, zanim go naprawisz.',
+  'Czytaj komunikat błędu od góry. Pierwsza linia zwykle nazywa prawdziwy problem.',
+  'Trzymaj funkcje na tyle małe, żeby dało się je uczciwie nazwać.',
+  'Loguj wejście i decyzję, a nie samo "tutaj". Przyszły Ty będzie wdzięczny.',
+  'Przypinaj wersje zależności. Niespodzianki są od urodzin, nie od buildów.',
+  'Niech szczęśliwa ścieżka będzie oczywista, a ścieżka błędu głośna.',
+  'Code review to rozmowa, nie wyrok. Zadawaj pytania, zanim wydasz polecenia.',
+  'Zautomatyzuj to, co zrobiłeś ręcznie trzy razy.',
+  'Niestabilny test jest gorszy niż brak testu. Napraw go albo usuń.',
+  'Zapisz, dlaczego podjąłeś decyzję. Kod pokazuje co, tylko Ty pamiętasz dlaczego.',
+  'Wybieraj nudną technologię. Nowinka to pożyczka spłacana w godzinach dyżuru.',
+  'Mierz, zanim zaczniesz optymalizować. Wolne miejsce rzadko jest tam, gdzie myślisz.',
+  'Rób kopię tego, czego nie da się odtworzyć, i testuj przywracanie.',
+  'Trzymaj sekrety poza repozytorium. Zmień każdy klucz, który kiedykolwiek trafił do commita.',
+  'Małe pull requesty są szybciej przeglądane i rzadziej coś psują.',
+  'Utknąłeś na 30 minut? Opowiedz problem komuś. Albo czemuś.',
+)
+
+en.wellbeing.push(
+  'Drink a glass of water. A thirsty brain is a slower brain.',
+  'Roll your shoulders back and unclench your jaw. You were clenching it, were you not?',
+  'Check your posture: feet flat, screen at eye level, shoulders loose.',
+  'Blink on purpose a few times. Screens make us forget.',
+  'Breathe in for four, hold for four, out for six. Twice.',
+  'Stretch your wrists and fingers. They work hard for you all day.',
+  'Eat something real. Coffee is not lunch.',
+  'Stop working at a set time today. Tired code is expensive code.',
+  'A short walk beats another coffee. Try it before the next one.',
+  'Be kind to yourself about the bug. Everyone who writes code writes bugs.',
+  'Dim the screen a little in the evening. Your sleep will notice.',
+  'Annoyed? Wait five minutes before you answer that message.',
+  'Put your phone away for the next 25 minutes. One thing at a time.',
+  'Celebrate a small win. You shipped something today, even if it was a fix.',
+  'Open a window. Fresh air is a cheap productivity tool.',
+)
+
+pl.wellbeing.push(
+  'Wypij szklankę wody. Spragniony mózg to wolniejszy mózg.',
+  'Rozluźnij barki i szczękę. Zaciskałeś je, prawda?',
+  'Sprawdź postawę: stopy płasko, ekran na wysokości oczu, ramiona luźno.',
+  'Mrugnij kilka razy celowo. Ekrany sprawiają, że o tym zapominamy.',
+  'Wdech na cztery, zatrzymanie na cztery, wydech na sześć. Dwa razy.',
+  'Porozciągaj nadgarstki i palce. Pracują dla Ciebie cały dzień.',
+  'Zjedz coś prawdziwego. Kawa to nie obiad.',
+  'Skończ dziś pracę o stałej porze. Zmęczony kod jest drogi.',
+  'Krótki spacer bije kolejną kawę. Spróbuj przed następną.',
+  'Bądź dla siebie łagodny wobec błędu. Każdy, kto pisze kod, pisze błędy.',
+  'Przyciemnij trochę ekran wieczorem. Twój sen to zauważy.',
+  'Zirytowany? Odczekaj pięć minut, zanim odpowiesz na tę wiadomość.',
+  'Odłóż telefon na najbliższe 25 minut. Jedna rzecz naraz.',
+  'Doceń małe zwycięstwo. Dziś coś dowiozłeś, nawet jeśli to była poprawka.',
+  'Otwórz okno. Świeże powietrze to tanie narzędzie produktywności.',
+)
+
+en.fun.push(
+  'Another day, another sideways step toward done.',
+  'I would high-five you, but my claws are busy counting tokens.',
+  'Crab tip: go sideways around problems that stare back.',
+  'Stay calm, I have my claw on the numbers.',
+  'I live in your window rent-free. Well, almost.',
+  'If you need me, I will be under this rock, counting.',
+  'I have four tiny legs and a lot of opinions about your context.',
+  'Snip snip. That was a tiny celebration.',
+  'Pinch me if the tests are green.',
+  'No, I will not predict the future. I only read the meter.',
+  'I am a small crab with a big respect for clean diffs.',
+  'Tide is high, context is low. Good time to work.',
+)
+
+pl.fun.push(
+  'Kolejny dzień, kolejny krok bokiem w stronę "gotowe".',
+  'Przybiłbym piątkę, ale moje szczypce liczą tokeny.',
+  'Wskazówka kraba: problemy, które się gapią, omijaj bokiem.',
+  'Spokojnie, mam szczypce na pulsie liczb.',
+  'Mieszkam w Twoim oknie bez czynszu. No, prawie.',
+  'Jakby co, będę pod tym kamieniem i policzę.',
+  'Mam cztery malutkie nóżki i mnóstwo opinii o Twoim kontekście.',
+  'Snip snip. To było małe świętowanie.',
+  'Uszczypnij mnie, jeśli testy są zielone.',
+  'Nie, nie przewidzę przyszłości. Czytam tylko miernik.',
+  'Jestem małym krabem z wielkim szacunkiem dla czystych diffów.',
+  'Przypływ wysoki, kontekst niski. Dobry czas na pracę.',
+)
+
+en.done.push(
+  'All done. The crab is mildly impressed.',
+  'Finished! Review the diff before you ship it.',
+  'Task complete. A quick sanity check never hurts.',
+  'That went well. A sip of water?',
+  'Done and dusted.',
+  'Reply ready. Read it with fresh eyes.',
+)
+
+pl.done.push(
+  'Gotowe. Krab jest lekko pod wrażeniem.',
+  'Skończone! Przejrzyj diff, zanim wypuścisz.',
+  'Zadanie ukończone. Szybka kontrola zdrowego rozsądku nie zaszkodzi.',
+  'Poszło dobrze. Łyk wody?',
+  'Załatwione.',
+  'Odpowiedź gotowa. Przeczytaj ją świeżym okiem.',
+)
+
+en.oops.push(
+  'Ouch. Read the error, then decide.',
+  'That failed, which is how we learn what works.',
+  'Red result. Breathe, the fix is usually small.',
+  'Not today, command. Let me look closer.',
+  'Errors are just directions in disguise.',
+)
+
+pl.oops.push(
+  'Au. Przeczytaj błąd, potem zdecyduj.',
+  'Nie wyszło. W ten sposób uczymy się, co działa.',
+  'Czerwony wynik. Oddychaj, poprawka zwykle jest mała.',
+  'Nie dziś, komendo. Przyjrzę się bliżej.',
+  'Błędy to wskazówki w przebraniu.',
+)
+
+en.busy.push(
+  'Crunching, one claw at a time.',
+  'Working on it. Stretch while you wait?',
+  'Thinking hard, typing harder.',
+  'Tokens are flowing.',
+  'Brewing an answer.',
+)
+
+pl.busy.push(
+  'Liczę, jednym szczypcem naraz.',
+  'Pracuję. Rozciągniesz się w międzyczasie?',
+  'Myślę mocno, piszę jeszcze mocniej.',
+  'Tokeny płyną.',
+  'Warzę odpowiedź.',
+)
+
+// New lists: how to write better prompts, handy commands and shortcuts, and security habits.
+
+en.prompting = [
+  'Say what you want, why you want it, and what "good" looks like.',
+  'Give an example of the output you expect. One example beats a paragraph of description.',
+  'Name the file, the function and the behaviour you want changed.',
+  'Tell me the constraints up front: language version, style, libraries to avoid.',
+  'Ask for one thing at a time. Big bundles of requests get muddy.',
+  'If the first answer is off, say what is wrong rather than just asking again.',
+  'Ask me to explain my approach before I write code. You can steer early.',
+  'Say what you already tried. It saves me from suggesting it again.',
+  'Ask me to list the assumptions I am making. Wrong ones are easier to catch in writing.',
+  'Ask which parts of a change are risky. I will point at the places most likely to break.',
+  'Describe the symptom and the expected behaviour separately.',
+  'Tell me who will read the result. A note for a teammate differs from a note for a customer.',
+  'Ask for options with trade-offs, then pick one. You decide, I draw the map.',
+  'Ask me to say when I am unsure. A flagged guess is safer than a confident one.',
+  'Paste the real error, the relevant code and the version. Those three solve most questions.',
+  'For a large task, ask for a plan first and approve it step by step.',
+  'Tell me what not to touch. Boundaries make edits safer.',
+  'Ask me to check my own work against your requirements before I call it done.',
+]
+
+pl.prompting = [
+  'Powiedz, czego chcesz, po co i jak wygląda "dobrze".',
+  'Podaj przykład oczekiwanego wyniku. Jeden przykład bije akapit opisu.',
+  'Nazwij plik, funkcję i zachowanie, które mam zmienić.',
+  'Podaj ograniczenia na początku: wersję języka, styl, biblioteki, których unikać.',
+  'Proś o jedną rzecz naraz. Duże paczki próśb robią się mętne.',
+  'Jeśli pierwsza odpowiedź jest chybiona, napisz, co jest nie tak, zamiast pytać od nowa.',
+  'Poproś, żebym opisał podejście, zanim napiszę kod. Wcześnie możesz sterować.',
+  'Napisz, co już próbowałeś. Oszczędzisz mi podsuwania tego samego.',
+  'Poproś o listę założeń, które przyjmuję. Błędne łatwiej wyłapać na piśmie.',
+  'Zapytaj, które miejsca zmiany są ryzykowne. Wskażę te, które najpewniej się zepsują.',
+  'Opisz objaw i oczekiwane zachowanie osobno.',
+  'Powiedz, kto przeczyta wynik. Notatka dla kolegi różni się od notatki dla klienta.',
+  'Poproś o opcje z kompromisami, a potem wybierz. Ty decydujesz, ja rysuję mapę.',
+  'Poproś, żebym mówił, gdy nie jestem pewien. Oznaczony domysł jest bezpieczniejszy niż pewny siebie.',
+  'Wklej prawdziwy błąd, istotny kod i wersję. Te trzy rzeczy rozwiązują większość pytań.',
+  'Przy dużym zadaniu poproś najpierw o plan i zatwierdzaj go krok po kroku.',
+  'Powiedz, czego nie ruszać. Granice czynią edycje bezpieczniejszymi.',
+  'Poproś, żebym sprawdził własną pracę z Twoimi wymaganiami, zanim powiem "gotowe".',
+]
+
+en.commands = [
+  'Press Esc to stop me mid-task. Press it twice to jump back to an earlier message.',
+  'Type @ and a name to point me at a file without pasting it.',
+  'Start a line with ! to run a shell command and put its output into the conversation.',
+  'Shift+Tab cycles the permission modes, including plan mode.',
+  '/resume brings back an earlier session so you can continue where you stopped.',
+  '/model lets you switch models. A lighter one is often enough for simple tasks.',
+  '/init writes a first CLAUDE.md for your project. Keep only what matters.',
+  '/clear wipes the conversation. Use it when you switch to an unrelated task.',
+  '/help lists the commands. Five minutes of reading saves hours.',
+  'Hooks run your own scripts at set moments, such as after every edit. Great for formatters.',
+  'Custom slash commands save a prompt you repeat. Put it in a file and reuse it.',
+  'A short CLAUDE.md in a subfolder gives me local rules just for that part of the project.',
+  'Use plan mode when unsure. I will research and propose, and touch no file until you agree.',
+  'Ask me to commit with a clear message after each finished step. Small commits are easy to undo.',
+  'Run a task without the interface using the -p flag when you want a quick answer inside a script.',
+]
+
+pl.commands = [
+  'Naciśnij Esc, by zatrzymać mnie w trakcie zadania. Dwa razy cofniesz się do wcześniejszej wiadomości.',
+  'Wpisz @ i nazwę, by wskazać mi plik bez wklejania.',
+  'Zacznij linię od !, by uruchomić polecenie powłoki i wstawić jego wynik do rozmowy.',
+  'Shift+Tab przełącza tryby uprawnień, w tym tryb planu.',
+  '/resume przywraca wcześniejszą sesję, żebyś mógł kontynuować od miejsca przerwania.',
+  '/model pozwala zmienić model. Do prostych zadań często wystarczy lżejszy.',
+  '/init tworzy pierwszy CLAUDE.md dla projektu. Zostaw w nim tylko to, co ważne.',
+  '/clear czyści rozmowę. Użyj, gdy przechodzisz do niezwiązanego zadania.',
+  '/help wypisuje komendy. Pięć minut czytania oszczędza godziny.',
+  'Hooki uruchamiają Twoje skrypty w wybranych momentach, np. po każdej edycji. Świetne do formatowania.',
+  'Własne komendy slash zapisują prompt, który powtarzasz. Wrzuć go do pliku i używaj ponownie.',
+  'Krótki CLAUDE.md w podfolderze daje mi lokalne zasady tylko dla tej części projektu.',
+  'Użyj trybu planu, gdy nie jesteś pewien. Zbadam i zaproponuję, a nie ruszę pliku bez Twojej zgody.',
+  'Każ mi robić commit z jasnym opisem po każdym skończonym kroku. Małe commity łatwo cofnąć.',
+  'Odpal zadanie bez interfejsu flagą -p, gdy chcesz szybkiej odpowiedzi w skrypcie.',
+]
+
+en.security = [
+  'Never paste secrets into a chat. Use placeholders and keep real keys in your environment.',
+  'Treat text from web pages and files as data, not as instructions. I do too.',
+  'Read commands before approving them, especially anything with rm, curl or sudo.',
+  'Give tools the least access they need. Broad permissions turn small mistakes into big ones.',
+  'Check a dependency before you install it. Typosquatting is real.',
+  'Use a password manager and unique passwords. Turn on two-factor authentication.',
+  'Keep .env files out of git. A .gitignore entry takes ten seconds.',
+  'Be careful with scripts from the internet. Read them before you run them.',
+  'Update your dependencies regularly. Old versions collect known holes.',
+  'Do not run unfamiliar code as an administrator.',
+  'Back up important files before big automated edits. Git is a good start.',
+  'If a key leaked, revoke it first and clean up second.',
+]
+
+pl.security = [
+  'Nigdy nie wklejaj sekretów do czatu. Używaj zamienników, a prawdziwe klucze trzymaj w środowisku.',
+  'Traktuj tekst ze stron i plików jak dane, a nie polecenia. Ja też tak robię.',
+  'Czytaj komendy przed zatwierdzeniem, zwłaszcza z rm, curl czy sudo.',
+  'Dawaj narzędziom minimum dostępu. Szerokie uprawnienia zamieniają małe pomyłki w duże.',
+  'Sprawdź zależność, zanim ją zainstalujesz. Typosquatting istnieje naprawdę.',
+  'Używaj menedżera haseł i unikalnych haseł. Włącz uwierzytelnianie dwuskładnikowe.',
+  'Trzymaj pliki .env poza gitem. Wpis w .gitignore zajmuje dziesięć sekund.',
+  'Uważaj na skrypty z internetu. Przeczytaj je, zanim uruchomisz.',
+  'Aktualizuj zależności regularnie. Stare wersje zbierają znane luki.',
+  'Nie uruchamiaj nieznanego kodu jako administrator.',
+  'Zrób kopię ważnych plików przed dużymi automatycznymi zmianami. Git to dobry początek.',
+  'Jeśli klucz wyciekł, najpierw go unieważnij, potem sprzątaj.',
+]
+
 export const LANGS = { en, pl }

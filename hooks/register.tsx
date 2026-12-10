@@ -392,7 +392,7 @@ export const register: Register = (on, options) => {
   const nextLine = (): string => {
     if (bagLang !== lang || bag.length === 0) {
       const m = L()
-      bag = shuffle([...m.tips, ...m.facts, ...m.it, ...m.fun, ...(wellbeing ? m.wellbeing : [])])
+      bag = shuffle([...m.tips, ...m.facts, ...m.it, ...m.fun, ...m.prompting, ...m.commands, ...m.security, ...(wellbeing ? m.wellbeing : [])])
       bagLang = lang
     }
 

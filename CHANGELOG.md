@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.11.0
+- About 130 new lines per language, so the library now holds more than 450 per language.
+- Three new kinds of lines: prompting tips (how to ask for better answers), commands and shortcuts (Esc, @, !, plan mode, hooks, custom slash commands) and security habits.
+- More usage tips, facts about tokens, IT advice, well-being nudges and jokes, plus extra reactions for finished replies, errors and waiting.
+- A new test makes sure no line appears twice in a language, even across different lists.
+
 ## 0.10.0
 - Ten small achievements: first green test, bug squasher (an error, then a passing test), first commit, busy day (25 replies), centurion (100), three and seven days in a row, night owl, early bird, and cool head (context back under 50% after passing 85%).
 - A toast and a line in the bubble when you unlock one. Now and then the bubble also shows your count, or a hint about one you have not earned yet.

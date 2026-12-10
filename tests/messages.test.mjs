@@ -95,3 +95,16 @@ test('every achievement has a name and a hint in both languages', () => {
     assert.match(lang.fmt.achHint('Y'), /Y/, name)
   }
 })
+
+test('no line appears in two different lists of the same language', () => {
+  for (const [name, lang] of Object.entries(LANGS)) {
+    const seen = new Map()
+
+    for (const [path, list] of arrays(lang)) {
+      for (const line of list) {
+        assert.ok(!seen.has(line), `${name}: "${line}" is in both ${seen.get(line)} and ${path}`)
+        seen.set(line, path)
+      }
+    }
+  }
+})
