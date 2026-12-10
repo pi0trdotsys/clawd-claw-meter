@@ -45,3 +45,7 @@ jobs:
           "
       - name: Type definitions are present
         run: test -s types/index.d.ts
+      - name: Unit tests (messages, logic, manifests)
+        run: node --test
+      - name: Plugin code compiles
+        run: npx --yes esbuild hooks/register.tsx --loader:.tsx=tsx --format=esm --log-level=warning --outfile=/dev/null
