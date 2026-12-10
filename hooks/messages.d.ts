@@ -43,6 +43,9 @@ export type Messages = {
     toastCost: (threshold: number) => string
     dayLine: (turns: number, sessions: number, usd: number) => string
     weekLine: (days: number, turns: number, usd: number) => string
+    achUnlocked: (name: string) => string
+    achCount: (n: number, total: number) => string
+    achHint: (desc: string) => string
   }
   greet: { morning: string[]; day: string[]; evening: string[]; night: string[] }
   tips: string[]
@@ -56,6 +59,7 @@ export type Messages = {
   busy: string[]
   sleepy: string[]
   work: Record<WorkKind, string[]>
+  achievements: Record<string, { name: string; desc: string }>
 }
 
 export const LANGS: Record<Lang, Messages>

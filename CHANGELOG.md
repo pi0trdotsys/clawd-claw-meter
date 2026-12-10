@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.10.0
+- Ten small achievements: first green test, bug squasher (an error, then a passing test), first commit, busy day (25 replies), centurion (100), three and seven days in a row, night owl, early bird, and cool head (context back under 50% after passing 85%).
+- A toast and a line in the bubble when you unlock one. Now and then the bubble also shows your count, or a hint about one you have not earned yet.
+- Progress is kept in the plugin store on your machine only.
+
 ## 0.9.0
 - New `breakEvery` setting: break reminders every 30, 45, 60 or 90 minutes, or off.
 - A short history in the bubble: your average replies and estimated cost per day over the last seven days.

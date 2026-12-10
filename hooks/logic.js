@@ -54,3 +54,44 @@ export const breakMs = value => {
 
   return (BREAK_CHOICES.includes(v) ? Number(v) : 45) * 60 * 1000
 }
+
+// ---------- achievements ----------
+
+export const ACHIEVEMENTS = ['green', 'fixer', 'commit', 'busy', 'hundred', 'streak3', 'streak7', 'night', 'early', 'compact']
+
+// Consecutive days with at least one reply, counting back from today. An idle today does not break
+// a streak that ran up to yesterday.
+export const streakDays = (past, day) => {
+  const active = new Set(past.filter(p => p.turns > 0).map(p => p.date))
+  const [y, m, d] = day.date.split('-').map(Number)
+  const cursor = new Date(y, m - 1, d)
+  let streak = 0
+
+  if (day.turns > 0) streak += 1
+  for (;;) {
+    cursor.setDate(cursor.getDate() - 1)
+    if (!active.has(dayKey(cursor))) break
+    streak += 1
+  }
+
+  return streak
+}
+
+// Which achievements this moment earns that are not unlocked yet. `ctx` carries:
+// turnsToday, streak, hour (0-23), green, commit, recovered, compacted (all booleans except the numbers).
+export const earned = (ctx, unlocked) => {
+  const rules = {
+    green: ctx.green,
+    fixer: ctx.recovered,
+    commit: ctx.commit,
+    busy: ctx.turnsToday >= 25,
+    hundred: ctx.turnsToday >= 100,
+    streak3: ctx.streak >= 3,
+    streak7: ctx.streak >= 7,
+    night: ctx.hour >= 0 && ctx.hour < 4,
+    early: ctx.hour >= 5 && ctx.hour < 7,
+    compact: ctx.compacted,
+  }
+
+  return ACHIEVEMENTS.filter(id => rules[id] === true && !unlocked.has(id))
+}

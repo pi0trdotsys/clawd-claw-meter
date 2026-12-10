@@ -1,7 +1,7 @@
 {
   "name": "terminal-night",
-  "version": "0.9.0",
-  "description": "Pixel-art terminal theme with a talking pixel crab: live token usage, limits, cost, daily stats, tips that match your work, and gentle well-being nudges. Four colour themes, English and Polish. / Pixelowy motyw terminalowy z gadającym krabem: tokeny, limity, koszt, statystyki dnia, porady dopasowane do pracy i dbanie o siebie. Cztery kolory, po angielsku i po polsku.",
+  "version": "0.10.0",
+  "description": "Pixel-art terminal theme with a talking pixel crab: live token usage, limits, cost, daily stats, achievements, tips that match your work, and gentle well-being nudges. Four colour themes, English and Polish. / Pixelowy motyw terminalowy z gadającym krabem: tokeny, limity, koszt, statystyki dnia, osiągnięcia, porady dopasowane do pracy i dbanie o siebie. Cztery kolory, po angielsku i po polsku.",
   "types": "./types/index.d.ts",
   "userConfig": {
     "accent": {

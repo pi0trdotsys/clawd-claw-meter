@@ -1,7 +1,7 @@
 // The small rules behind the crab: work-type detection, the day history, and the break setting.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { archiveDay, averages, breakMs, classifyWork, dayKey, HISTORY_DAYS } from '../hooks/logic.js'
+import { ACHIEVEMENTS, archiveDay, averages, breakMs, classifyWork, dayKey, earned, HISTORY_DAYS, streakDays } from '../hooks/logic.js'
 
 test('classifyWork needs a few calls before it guesses', () => {
   assert.equal(classifyWork(['edit', 'edit', 'edit']), undefined)
@@ -59,4 +59,54 @@ test('breakMs reads the setting', () => {
   assert.equal(breakMs('90'), 90 * 60 * 1000)
   assert.equal(breakMs(undefined), 45 * 60 * 1000)
   assert.equal(breakMs('banana'), 45 * 60 * 1000)
+})
+
+const calm = { turnsToday: 1, streak: 1, hour: 14, green: false, commit: false, recovered: false, compacted: false }
+
+test('earned: nothing happens on an ordinary reply', () => {
+  assert.deepEqual(earned(calm, new Set()), [])
+})
+
+test('earned: each trigger unlocks its achievement', () => {
+  assert.deepEqual(earned({ ...calm, green: true }, new Set()), ['green'])
+  assert.deepEqual(earned({ ...calm, recovered: true }, new Set()), ['fixer'])
+  assert.deepEqual(earned({ ...calm, commit: true }, new Set()), ['commit'])
+  assert.deepEqual(earned({ ...calm, compacted: true }, new Set()), ['compact'])
+  assert.deepEqual(earned({ ...calm, hour: 2 }, new Set()), ['night'])
+  assert.deepEqual(earned({ ...calm, hour: 6 }, new Set()), ['early'])
+  assert.deepEqual(earned({ ...calm, hour: 4 }, new Set()), [])
+  assert.deepEqual(earned({ ...calm, turnsToday: 25 }, new Set()), ['busy'])
+  assert.deepEqual(earned({ ...calm, turnsToday: 100 }, new Set()), ['busy', 'hundred'])
+  assert.deepEqual(earned({ ...calm, streak: 7 }, new Set()), ['streak3', 'streak7'])
+})
+
+test('earned: an unlocked achievement is not granted twice', () => {
+  assert.deepEqual(earned({ ...calm, green: true }, new Set(['green'])), [])
+})
+
+test('every achievement can be earned', () => {
+  const all = { turnsToday: 100, streak: 7, hour: 2, green: true, commit: true, recovered: true, compacted: true }
+  const night = earned(all, new Set())
+  const early = earned({ ...all, hour: 6 }, new Set())
+
+  assert.deepEqual([...new Set([...night, ...early])].sort(), [...ACHIEVEMENTS].sort())
+})
+
+test('streakDays counts consecutive active days', () => {
+  const past = [
+    { date: '2026-03-08', turns: 5, usd: 1 },
+    { date: '2026-03-09', turns: 5, usd: 1 },
+    { date: '2026-03-10', turns: 5, usd: 1 },
+  ]
+
+  assert.equal(streakDays(past, { date: '2026-03-11', turns: 2 }), 4)
+  assert.equal(streakDays(past, { date: '2026-03-11', turns: 0 }), 3)
+  assert.equal(streakDays(past, { date: '2026-03-13', turns: 1 }), 1)
+  assert.equal(streakDays([], { date: '2026-03-11', turns: 0 }), 0)
+})
+
+test('streakDays crosses month and year ends', () => {
+  const past = [{ date: '2025-12-31', turns: 3, usd: 0 }, { date: '2025-12-30', turns: 3, usd: 0 }]
+
+  assert.equal(streakDays(past, { date: '2026-01-01', turns: 1 }), 3)
 })

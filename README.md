@@ -13,7 +13,7 @@
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-orange)
 ![Languages: EN + PL](https://img.shields.io/badge/languages-EN%20%2B%20PL-d97757)
-![Version 0.9.0](https://img.shields.io/badge/version-0.9.0-7ed957)
+![Version 0.10.0](https://img.shields.io/badge/version-0.10.0-7ed957)
 ![About 580 lines of crab](https://img.shields.io/badge/crab%20lines-650%2B-ff8a2b)
 
 </div>
@@ -56,6 +56,7 @@ Four colour themes (`accent` setting), and the crab matches:
 - **Tips that fit what you are doing.** The crab notices whether you are debugging, testing, refactoring, exploring code, working with git or researching, and picks advice for that.
 - **Your day at a glance.** Replies, sessions and estimated cost so far today, plus your average over the last seven days, kept on your machine only.
 - **Make it yours.** Orange, green, purple or cyan, for the whole theme and the crab.
+- **Small wins.** Ten playful achievements, such as your first green test, a bug squashed, a seven-day streak or an early-bird reply.
 - **A character, not a dashboard.** The crab has moods. It works, reads, tests, winces at errors, cheers when a reply is done, panics when context is nearly full, and falls asleep when you leave.
 - **Speaks your language.** English and Polish, and it can follow the language you write in.
 - **Quiet and light.** Simple stepped animations, no polling, no network calls, and a motion-friendly fallback for people who prefer less movement.
@@ -71,6 +72,7 @@ Four colour themes (`accent` setting), and the crab matches:
 | Advice for your current work | `Debugging? Reproduce it first, then change one thing at a time.` |
 | Your day | `Today so far: 14 replies, 2 sessions, about $1.35` |
 | Your week | `Last 7 days: about 38 replies and $2.10 a day` |
+| An achievement | `Achievement unlocked: First green test` |
 | A break reminder | `A while since your last break. A short one now saves an hour of foggy debugging later.` |
 | IT advice | `Change one thing at a time when debugging. Otherwise you will not know what worked.` |
 | Well-being | `Eye break: look at something 20 feet away for 20 seconds.` |
@@ -177,6 +179,7 @@ Cztery kolory (ustawienie `accent`), a krab dopasowuje się do motywu:
 - **Porady dopasowane do pracy.** Krab zauważa, czy debugujesz, testujesz, refaktoryzujesz, czytasz kod, pracujesz z gitem albo szukasz informacji, i dobiera do tego wskazówki.
 - **Twój dzień w skrócie.** Odpowiedzi, sesje i szacowany koszt z dzisiaj oraz średnia z ostatnich siedmiu dni, zapisywane tylko na Twoim komputerze.
 - **Dopasuj do siebie.** Pomarańczowy, zielony, fioletowy albo turkusowy, w całym motywie i u kraba.
+- **Małe zwycięstwa.** Dziesięć żartobliwych osiągnięć, np. pierwszy zielony test, pokonany błąd, siedem dni z rzędu albo odpowiedź o świcie.
 - **Postać, a nie dashboard.** Krab ma nastroje. Pracuje, czyta, testuje, krzywi się przy błędach, cieszy się z gotowej odpowiedzi, panikuje przy prawie pełnym kontekście i zasypia, gdy odejdziesz.
 - **Mówi w Twoim języku.** Po polsku i po angielsku, a może też iść za językiem, w którym piszesz.
 - **Cichy i lekki.** Proste, skokowe animacje, bez odpytywania, bez połączeń sieciowych, z łagodniejszym trybem dla osób, które wolą mniej ruchu.
@@ -192,6 +195,7 @@ Cztery kolory (ustawienie `accent`), a krab dopasowuje się do motywu:
 | Rada do bieżącej pracy | `Debugujesz? Najpierw odtwórz błąd, potem zmieniaj jedną rzecz naraz.` |
 | Twój dzień | `Dziś: 14 odpowiedzi, sesji: 2, koszt ok. $1.35` |
 | Twój tydzień | `Ostatnie dni (7): średnio 38 odpowiedzi i $2.10 dziennie` |
+| Osiągnięcie | `Osiągnięcie odblokowane: Pierwszy zielony test` |
 | Przypomnienie o przerwie | `Minęło sporo czasu od ostatniej przerwy. Krótka przerwa teraz oszczędzi godzinę mglistego debugowania.` |
 | Rada dla IT | `Zmieniaj jedną rzecz naraz. Inaczej nie będziesz wiedzieć, co zadziałało.` |
 | Dobrostan | `Przerwa dla oczu: spójrz na coś oddalonego o 6 metrów przez 20 sekund.` |

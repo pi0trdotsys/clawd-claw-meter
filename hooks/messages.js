@@ -882,4 +882,39 @@ pl.work = {
 en.fmt.weekLine = (days, turns, usd) => `Last ${days} day${days === 1 ? '' : 's'}: about ${turns} replies and $${usd.toFixed(2)} a day`
 pl.fmt.weekLine = (days, turns, usd) => `Ostatnie dni (${days}): średnio ${turns} odpowiedzi i $${usd.toFixed(2)} dziennie`
 
+// ---------- achievements ----------
+
+en.fmt.achUnlocked = name => `Achievement unlocked: ${name}`
+en.fmt.achCount = (n, total) => `Achievements: ${n} of ${total}`
+en.fmt.achHint = desc => `Next achievement: ${desc}`
+pl.fmt.achUnlocked = name => `Osiągnięcie odblokowane: ${name}`
+pl.fmt.achCount = (n, total) => `Osiągnięcia: ${n} z ${total}`
+pl.fmt.achHint = desc => `Następne osiągnięcie: ${desc}`
+
+en.achievements = {
+  green: { name: 'First green test', desc: 'get a test run to pass' },
+  fixer: { name: 'Bug squasher', desc: 'hit an error, then get a test passing' },
+  commit: { name: 'First commit', desc: 'make a git commit' },
+  busy: { name: 'Busy day', desc: '25 replies in one day' },
+  hundred: { name: 'Centurion', desc: '100 replies in one day' },
+  streak3: { name: 'Three in a row', desc: 'use Claude three days in a row' },
+  streak7: { name: 'A week with the crab', desc: 'use Claude seven days in a row' },
+  night: { name: 'Night owl', desc: 'finish a reply between midnight and 4 a.m.' },
+  early: { name: 'Early bird', desc: 'finish a reply between 5 and 7 a.m.' },
+  compact: { name: 'Cool head', desc: 'bring context under 50% after it passed 85%' },
+}
+
+pl.achievements = {
+  green: { name: 'Pierwszy zielony test', desc: 'sprawić, żeby test przeszedł' },
+  fixer: { name: 'Pogromca błędów', desc: 'trafić na błąd, a potem zaliczyć test' },
+  commit: { name: 'Pierwszy commit', desc: 'zrobić commit w gicie' },
+  busy: { name: 'Pracowity dzień', desc: '25 odpowiedzi jednego dnia' },
+  hundred: { name: 'Centurion', desc: '100 odpowiedzi jednego dnia' },
+  streak3: { name: 'Trzy dni z rzędu', desc: 'korzystać z Claude\'a trzy dni z rzędu' },
+  streak7: { name: 'Tydzień z krabem', desc: 'korzystać z Claude\'a siedem dni z rzędu' },
+  night: { name: 'Nocny marek', desc: 'skończyć odpowiedź między północą a 4 rano' },
+  early: { name: 'Ranny ptaszek', desc: 'skończyć odpowiedź między 5 a 7 rano' },
+  compact: { name: 'Chłodna głowa', desc: 'zbić kontekst poniżej 50% po przekroczeniu 85%' },
+}
+
 export const LANGS = { en, pl }

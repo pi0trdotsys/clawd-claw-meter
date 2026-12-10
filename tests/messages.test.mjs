@@ -2,6 +2,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { LANGS } from '../hooks/messages.js'
+import { ACHIEVEMENTS } from '../hooks/logic.js'
 
 const { en, pl } = LANGS
 
@@ -77,5 +78,20 @@ test('formatters return text', () => {
     assert.match(f.dayLine(3, 1, 0.5), /0\.50/, name)
     assert.match(f.weekLine(3, 10, 2), /2\.00/, name)
     assert.equal(typeof f.resetIn(30), 'string', name)
+  }
+})
+
+test('every achievement has a name and a hint in both languages', () => {
+  for (const [name, lang] of Object.entries(LANGS)) {
+    assert.deepEqual(Object.keys(lang.achievements).sort(), [...ACHIEVEMENTS].sort(), name)
+    for (const id of ACHIEVEMENTS) {
+      const { name: title, desc } = lang.achievements[id]
+
+      assert.ok(title.length > 0 && title.length <= 40, `${name}.${id} name`)
+      assert.ok(desc.length > 0 && desc.length <= 80, `${name}.${id} desc`)
+    }
+    assert.match(lang.fmt.achUnlocked('X'), /X/, name)
+    assert.match(lang.fmt.achCount(3, 10), /3/, name)
+    assert.match(lang.fmt.achHint('Y'), /Y/, name)
   }
 })

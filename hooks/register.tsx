@@ -4,7 +4,7 @@ import type { Register, SessionRateLimit, ThemeSetArgs, TurnUsage } from 'claude
 import { makeColors } from './make-colors.js'
 import { LANGS } from './messages.js'
 import type { Lang } from './messages.js'
-import { archiveDay, averages, breakMs, classifyWork, dayKey } from './logic.js'
+import { ACHIEVEMENTS, archiveDay, averages, breakMs, classifyWork, dayKey, earned, streakDays } from './logic.js'
 import type { PastDay } from './logic.js'
 
 // Phosphor colours on a dark tinted background, with a little pixel crab that talks.
@@ -353,6 +353,10 @@ export const register: Register = (on, options) => {
   let lastBreak = Date.now()
   let day: Day = blankDay()
   let past: PastDay[] = []
+  const unlocked = new Set<string>()
+  // Things that happened since the last finished reply; the achievements check reads and clears them.
+  const flags = { green: false, commit: false, recovered: false, compacted: false }
+  let peaked = false
   const recent: string[] = []
 
   const rollover = () => {
@@ -396,6 +400,7 @@ export const register: Register = (on, options) => {
   }
 
   const oneOf = (list: string[]): string => list[Math.floor(Math.random() * list.length)]!
+  const oneOfIds = (list: string[]): string => list[Math.floor(Math.random() * list.length)]!
 
   const reset = (iso?: string): string => {
     if (iso === undefined) return ''
@@ -496,6 +501,10 @@ export const register: Register = (on, options) => {
     const avg = averages(past)
 
     if (avg !== undefined) parts.push(f.weekLine(avg.days, avg.turns, avg.usd))
+    if (unlocked.size > 0) parts.push(f.achCount(unlocked.size, ACHIEVEMENTS.length))
+    const locked = ACHIEVEMENTS.filter(id => !unlocked.has(id))
+
+    if (locked.length > 0) parts.push(f.achHint(L().achievements[oneOfIds(locked)]!.desc))
 
     // Situational tips.
     if (isCacheWarm === true) parts.push(f.cacheWarm)
@@ -596,6 +605,11 @@ export const register: Register = (on, options) => {
       const savedPast = await $.store.get('days')
 
       if (Array.isArray(savedPast)) past = savedPast.filter(isPast)
+      const savedAch = await $.store.get('ach')
+
+      if (Array.isArray(savedAch)) {
+        for (const id of savedAch) if (typeof id === 'string') unlocked.add(id)
+      }
       const savedDay = await $.store.get('day')
 
       if (isDay(savedDay)) {
@@ -654,6 +668,12 @@ export const register: Register = (on, options) => {
     rates = e.rateLimits
     usd = e.cost?.usd ?? 0
     isCacheWarm = e.promptCache?.isWarm
+
+    if ((pct ?? 0) >= 85) peaked = true
+    if (peaked && (pct ?? 100) < 50) {
+      flags.compacted = true
+      peaked = false
+    }
 
     rollover()
     if (usd > day.sidUsd) day.usd += usd - day.sidUsd
@@ -749,6 +769,13 @@ export const register: Register = (on, options) => {
         await update($, moodAtom, () => 'working')
       })
       cancelToolMood = () => t.cancel()
+    } else {
+      // A test that passes, a commit that went through, and a pass that follows an earlier error.
+      if (kind === 'testing') {
+        flags.green = true
+        if (recent.slice(0, -1).includes('error')) flags.recovered = true
+      }
+      if (call.tool === 'Bash' && /\bgit\s+commit\b/.test(cmd)) flags.commit = true
     }
 
     return result
@@ -769,6 +796,30 @@ export const register: Register = (on, options) => {
     } catch {
       // stats are a nicety
     }
+
+    // Achievements: unlock what this reply earned, then clear the flags.
+    const fresh = earned(
+      { turnsToday: day.turns, streak: streakDays(past, day), hour: new Date().getHours(), ...flags },
+      unlocked,
+    )
+
+    flags.green = false
+    flags.commit = false
+    flags.recovered = false
+    flags.compacted = false
+    if (fresh.length > 0) {
+      for (const id of fresh) unlocked.add(id)
+      try {
+        await $.store.set('ach', [...unlocked])
+      } catch {
+        // stats are a nicety
+      }
+      const win = L().fmt.achUnlocked(L().achievements[fresh[0]!]!.name)
+
+      $.ui.toast(win)
+      shown = win
+      await update($, tip, () => win)
+    }
     if (pct !== undefined) {
       history.push(pct)
       if (history.length > 8) history.shift()
@@ -778,7 +829,7 @@ export const register: Register = (on, options) => {
     override = 'happy'
     await update($, moodAtom, () => 'happy')
 
-    if (Math.random() < 0.5 && activeAlerts().length === 0) {
+    if (fresh.length === 0 && Math.random() < 0.5 && activeAlerts().length === 0) {
       const line = oneOf(L().done)
       shown = line
       await update($, tip, () => line)
