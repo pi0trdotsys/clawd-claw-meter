@@ -15,6 +15,7 @@
 ![Languages: EN + PL](https://img.shields.io/badge/languages-EN%20%2B%20PL-d97757)
 ![Version 0.11.0](https://img.shields.io/badge/version-0.11.0-7ed957)
 ![About 900 lines of crab](https://img.shields.io/badge/crab%20lines-900%2B-ff8a2b)
+[![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/pi0trdotsys/clawd-claw-meter)](https://scorecard.dev/viewer/?uri=github.com/pi0trdotsys/clawd-claw-meter)
 
 </div>
 
