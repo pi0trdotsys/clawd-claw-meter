@@ -12,7 +12,7 @@ const json = rel => JSON.parse(read(rel))
 test('plugin.json and hooks.json parse', () => {
   const plugin = json('.claude-plugin/plugin.json')
 
-  assert.equal(plugin.name, 'terminal-night')
+  assert.equal(plugin.name, 'clawd-claw-meter')
   assert.match(plugin.version, /^\d+\.\d+\.\d+$/)
   assert.deepEqual(json('hooks/hooks.json').modules, ['./register.tsx'])
 })
@@ -20,7 +20,7 @@ test('plugin.json and hooks.json parse', () => {
 test('marketplace.json lists the plugin', () => {
   const market = json('.claude-plugin/marketplace.json')
 
-  assert.ok(market.plugins.some(p => p.name === 'terminal-night'))
+  assert.ok(market.plugins.some(p => p.name === 'clawd-claw-meter'))
 })
 
 test('the newest changelog entry matches the plugin version', () => {

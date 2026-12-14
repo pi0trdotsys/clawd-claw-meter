@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.12.0
+- New app icon: the pixel crab with a usage meter (`icon.png`, `icon.svg`).
+- The plugin is now called `clawd-claw-meter`, the same as the GitHub repository. It was `terminal-night` before. Install with `/plugin install clawd-claw-meter --marketplace pi0trdotsys/clawd-claw-meter`. Stored statistics from the old name are not carried over.
+
 ## 0.11.0
 - About 130 new lines per language, so the library now holds more than 450 per language.
 - Three new kinds of lines: prompting tips (how to ask for better answers), commands and shortcuts (Esc, @, !, plan mode, hooks, custom slash commands) and security habits.

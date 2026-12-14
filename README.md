@@ -111,13 +111,13 @@ It finds the Claude app, installs the plugin, and tells you to restart Claude. Y
 **With a command.** In a terminal Claude Code session:
 
 ```
-/plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter
+/plugin install clawd-claw-meter --marketplace pi0trdotsys/clawd-claw-meter
 ```
 
 From a shell:
 
 ```
-claude plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter
+claude plugin install clawd-claw-meter --marketplace pi0trdotsys/clawd-claw-meter
 ```
 
 In the desktop app: click **+** next to the prompt box, choose **Plugins**, **Add marketplace**, enter `pi0trdotsys/clawd-claw-meter`, then **Add plugin**. Run `/reload-plugins` if the crab does not appear straight away.
@@ -245,13 +245,13 @@ Znajdzie aplikację Claude, zainstaluje wtyczkę i poprosi o ponowne uruchomieni
 **Komendą.** W terminalowej sesji Claude Code:
 
 ```
-/plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter
+/plugin install clawd-claw-meter --marketplace pi0trdotsys/clawd-claw-meter
 ```
 
 Z powłoki:
 
 ```
-claude plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter
+claude plugin install clawd-claw-meter --marketplace pi0trdotsys/clawd-claw-meter
 ```
 
 W aplikacji desktopowej: kliknij **+** obok pola wiadomości, wybierz **Plugins**, **Add marketplace**, wpisz `pi0trdotsys/clawd-claw-meter`, potem **Add plugin**. Jeśli krab nie pojawi się od razu, wpisz `/reload-plugins`.

@@ -1,7 +1,7 @@
 # Installers
 
 Double-click installers for people who would rather not type commands. Both look for the Claude app on the computer,
-run `claude plugin install terminal-night --marketplace pi0trdotsys/clawd-claw-meter`, and say what happened.
+run `claude plugin install clawd-claw-meter --marketplace pi0trdotsys/clawd-claw-meter`, and say what happened.
 Nothing is sent anywhere except the plugin download from this repository.
 
 | File | For | How |

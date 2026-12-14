@@ -265,9 +265,9 @@ ${bg === 'crab' ? `<g class="walk" opacity=".3"><svg x="126" y="4" width="28" he
 
 // ---------- state ----------
 
-const tip = atom({ plugin: 'terminal-night', key: 'tip' } as const, LANGS.en.ui.initial)
-const isHidden = atom({ plugin: 'terminal-night', key: 'isHidden' } as const, false)
-const moodAtom = atom({ plugin: 'terminal-night', key: 'mood' } as const, 'calm')
+const tip = atom({ plugin: 'clawd-claw-meter', key: 'tip' } as const, LANGS.en.ui.initial)
+const isHidden = atom({ plugin: 'clawd-claw-meter', key: 'isHidden' } as const, false)
+const moodAtom = atom({ plugin: 'clawd-claw-meter', key: 'mood' } as const, 'calm')
 
 const styleFor = (bg: Background, P: Pal, theme: ThemeSetArgs['colors']): ThemeSetArgs => ({
   colors: theme,

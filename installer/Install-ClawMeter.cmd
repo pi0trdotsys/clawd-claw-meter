@@ -12,7 +12,7 @@ Add-Type -AssemblyName System.Drawing
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 $Source = 'pi0trdotsys/clawd-claw-meter'
-$Plugin = 'terminal-night'
+$Plugin = 'clawd-claw-meter'
 $pl = (Get-UICulture).TwoLetterISOLanguageName -eq 'pl'
 
 if ($pl) {

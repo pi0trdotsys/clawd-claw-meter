@@ -4,7 +4,7 @@
 # from github.com/pi0trdotsys/clawd-claw-meter.
 
 SOURCE="pi0trdotsys/clawd-claw-meter"
-PLUGIN="terminal-night"
+PLUGIN="clawd-claw-meter"
 
 PL=0
 case "$(defaults read -g AppleLanguages 2>/dev/null)" in
