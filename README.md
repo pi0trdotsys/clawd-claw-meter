@@ -13,7 +13,7 @@
 
 ![License: MIT](https://img.shields.io/badge/license-MIT-orange)
 ![Languages: EN + PL](https://img.shields.io/badge/languages-EN%20%2B%20PL-d97757)
-![Version 0.11.0](https://img.shields.io/badge/version-0.11.0-7ed957)
+[![Latest version](https://img.shields.io/github/v/release/pi0trdotsys/clawd-claw-meter?label=version&color=7ed957)](https://github.com/pi0trdotsys/clawd-claw-meter/releases/latest)
 ![About 900 lines of crab](https://img.shields.io/badge/crab%20lines-900%2B-ff8a2b)
 [![OpenSSF Scorecard](https://img.shields.io/ossf-scorecard/github.com/pi0trdotsys/clawd-claw-meter)](https://scorecard.dev/viewer/?uri=github.com/pi0trdotsys/clawd-claw-meter)
 
@@ -50,7 +50,7 @@ Four colour themes (`accent` setting), and the crab matches:
 ### Why you will like it
 
 - **See your usage at a glance.** Context fill in percent and tokens, your 5-hour and 7-day limits with time to reset, the last reply's size, and an estimated session cost. No commands, no digging.
-- **No more surprises.** The crab warns you at 70% and 85% context, at 75% and 90% of your limits, and as the estimated cost grows. Warnings come once, not on repeat.
+- **No more surprises.** The crab warns you at 70% and 85% context, at 75% and 90% of your limits, and as the estimated cost grows. Each notification pops up once per session, and the bubble keeps the warning in view while it still applies.
 - **Spend fewer tokens.** Practical tips about `/compact`, fresh sessions, `CLAUDE.md`, plan mode, subagents, prompt caching and why long tool output hurts.
 - **Look after yourself.** A gentle break reminder (every 45 minutes by default, your choice), plus eye, posture, hydration, sleep and focus tips written for people who sit at a computer all day.
 - **Get better at your job.** Short, honest advice on debugging, code review, commits, testing, security hygiene and working with other humans.
@@ -184,7 +184,7 @@ Cztery kolory (ustawienie `accent`), a krab dopasowuje się do motywu:
 ### Dlaczego Ci się spodoba
 
 - **Zużycie jednym rzutem oka.** Zapełnienie kontekstu w procentach i tokenach, limity 5-godzinny i 7-dniowy z czasem do resetu, rozmiar ostatniej odpowiedzi i szacowany koszt sesji. Bez komend i szukania.
-- **Koniec niespodzianek.** Krab ostrzega przy 70% i 85% kontekstu, przy 75% i 90% limitów oraz gdy rośnie szacowany koszt. Ostrzeżenia pojawiają się raz, nie w kółko.
+- **Koniec niespodzianek.** Krab ostrzega przy 70% i 85% kontekstu, przy 75% i 90% limitów oraz gdy rośnie szacowany koszt. Każde powiadomienie wyskakuje raz na sesję, a dymek przypomina o ostrzeżeniu, dopóki jest aktualne.
 - **Mniej tokenów.** Praktyczne wskazówki o `/compact`, świeżych sesjach, `CLAUDE.md`, trybie planu, subagentach, cache promptów i o tym, dlaczego długie wyniki narzędzi szkodzą.
 - **Dbaj o siebie.** Delikatne przypomnienie o przerwie (domyślnie co 45 minut, do wyboru) oraz porady o oczach, postawie, nawodnieniu, śnie i skupieniu, pisane dla ludzi siedzących cały dzień przy komputerze.
 - **Bądź lepszy w tym, co robisz.** Krótkie, uczciwe rady o debugowaniu, code review, commitach, testach, higienie bezpieczeństwa i pracy z innymi ludźmi.
