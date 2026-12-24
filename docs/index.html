@@ -59,6 +59,8 @@
   ul.clean li { padding: 6px 0 6px 22px; position: relative; color: var(--t2); }
   ul.clean li::before { content: ""; position: absolute; left: 0; top: 15px; width: 8px; height: 8px; background: var(--accent); }
   footer { padding: 30px 0 50px; border-top: 1px solid var(--s3); color: var(--t3); font-size: 14px; }
+  .studio { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+  .studio svg { width: 32px; height: 24px; fill: none; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; }
   [data-l] { display: none; }
   body[data-lang="en"] [data-l="en"], body[data-lang="pl"] [data-l="pl"] { display: revert; }
   @media (max-width: 760px) { .hero { grid-template-columns: 1fr; } }
@@ -148,6 +150,14 @@
     <span data-l="en">MIT licence. An unofficial community project, not affiliated with Anthropic. The crab is original pixel art.</span>
     <span data-l="pl">Licencja MIT. Nieoficjalny projekt społecznościowy, bez związku z Anthropic. Krab jest oryginalną grafiką pixel art.</span>
     <a href="https://github.com/pi0trdotsys/clawd-claw-meter">GitHub</a>
+    <div class="studio">
+      <svg viewBox="136 122 240 180" aria-hidden="true">
+        <path stroke-width="14" d="M190 130q-22 0-22 22v38q0 22-22 22 22 0 22 22v38q0 22 22 22M322 130q22 0 22 22v38q0 22 22 22-22 0-22 22v38q0 22-22 22"/>
+        <path stroke-width="13" d="M204 275V155l104 120V155"/>
+        <circle cx="308" cy="285" r="10" fill="currentColor" stroke="none"/>
+      </svg>
+      NullPointer Studio
+    </div>
   </footer>
 </div>
 
