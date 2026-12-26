@@ -47,7 +47,7 @@ jobs:
         run: test -s types/index.d.ts
       - name: Unit tests (messages, logic, manifests)
         run: node --test
-      - name: Browser extension and skill build
-        run: node scripts/build-browser.mjs
+      - name: Release files build
+        run: node scripts/build.mjs
       - name: Plugin code compiles
         run: npx --yes esbuild hooks/register.tsx --loader:.tsx=tsx --format=esm --log-level=warning --outfile=/dev/null

@@ -1,4 +1,4 @@
-// content.js: the crab on claude.ai. scripts/build-browser.mjs joins it with its imports into one plain script.
+// content.js: the crab on claude.ai. scripts/build.mjs joins it with its imports into one plain script.
 import { LANGS } from '../hooks/messages.js'
 import { breakMs, dayKey } from '../hooks/logic.js'
 import { WEB } from './web-messages.js'

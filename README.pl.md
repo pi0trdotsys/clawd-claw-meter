@@ -194,7 +194,7 @@ hooks/register.tsx      krab, motyw i połączenie z Claude
 hooks/terminal.js       krab w terminalu
 browser/                rozszerzenie do przeglądarki
 chat/                   skill do zwykłych czatów
-scripts/                budowanie rozszerzenia i skilla
+scripts/                budowanie plików wydania
 installer/              instalatory dla Windows i macOS
 docs/                   strona internetowa
 tests/                  testy
@@ -202,9 +202,16 @@ tests/                  testy
 
 Chcesz dodać zdanie? Dopisz je do listy w [`hooks/messages.js`](hooks/messages.js) albo dodaj cały nowy język obok `en` i `pl`. Pull requesty są mile widziane, zwłaszcza z nowymi językami.
 
-Rozszerzenie i skill zbudujesz do `dist/` poleceniem `node scripts/build-browser.mjs`. `claude plugin test .` sprawdza, jak rysuje wtyczka.
+Rozszerzenie, skill i instalatory zbudujesz do `dist/` poleceniem `node scripts/build.mjs`. `claude plugin test .` sprawdza, jak rysuje wtyczka.
 
 Testy uruchomisz poleceniem `node --test`. Sprawdzają, czy oba języki mają te same listy, żadne zdanie się nie powtarza, każde mieści się w dymku, a manifesty są zgodne. [CI](.github/workflows/ci.yml) uruchamia je przy każdej zmianie.
+
+### Wydawanie wersji
+
+1. Ustaw nowy numer w `.claude-plugin/plugin.json` i `browser/manifest.json` i dodaj wpis na górze [listy zmian](CHANGELOG.md).
+2. Scal do `main`, a potem wypchnij tag z tym samym numerem: `git tag v1.2.3 && git push origin v1.2.3`.
+
+[Workflow wydania](.github/workflows/release.yml) uruchamia testy, buduje wszystkie cztery pliki i publikuje je z wpisem z listy zmian jako opisem. Zatrzyma się, jeśli tag, numery wersji i lista zmian się nie zgadzają.
 
 ## Status projektu
 

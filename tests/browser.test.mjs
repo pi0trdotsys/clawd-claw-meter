@@ -5,7 +5,7 @@ import fs from 'node:fs'
 import vm from 'node:vm'
 import { WEB } from '../browser/web-messages.js'
 import { WEB_DEFAULTS, currentRates, parseUsage, pickOrg, webLang, webMood } from '../browser/web-logic.js'
-import { extensionFiles, zip } from '../scripts/build-browser.mjs'
+import { extensionFiles, zip } from '../scripts/build.mjs'
 
 const json = rel => JSON.parse(fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8'))
 

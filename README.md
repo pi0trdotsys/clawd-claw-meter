@@ -194,7 +194,7 @@ hooks/register.tsx      the crab, the theme and the connection to Claude
 hooks/terminal.js       the crab in the terminal
 browser/                the browser extension
 chat/                   the skill for regular chats
-scripts/                the build of the extension and the skill
+scripts/                the build of the release files
 installer/              installers for Windows and macOS
 docs/                   the website
 tests/                  tests
@@ -202,9 +202,16 @@ tests/                  tests
 
 Want to add a line? Put it in a list in [`hooks/messages.js`](hooks/messages.js), or add a whole new language next to `en` and `pl`. Pull requests are welcome, especially with new languages.
 
-Build the extension and the skill into `dist/` with `node scripts/build-browser.mjs`. `claude plugin test .` checks how the plugin draws.
+Build the extension, the skill and the installers into `dist/` with `node scripts/build.mjs`. `claude plugin test .` checks how the plugin draws.
 
 Run the tests with `node --test`. They check that both languages have the same lists, no line is repeated, every line fits in the bubble and the manifests agree. [CI](.github/workflows/ci.yml) runs them for every change.
+
+### Releasing
+
+1. Set the new version in `.claude-plugin/plugin.json` and `browser/manifest.json`, and add its entry at the top of the [changelog](CHANGELOG.md).
+2. Merge to `main`, then push a tag with the same number: `git tag v1.2.3 && git push origin v1.2.3`.
+
+The [release workflow](.github/workflows/release.yml) runs the tests, builds all four files and publishes them with the changelog entry as notes. It stops if the tag, the versions and the changelog disagree.
 
 ## Project status
 

@@ -1,5 +1,5 @@
-// Builds dist/: the unpacked browser extension, its zip, and the zip of the skill for regular Claude chats.
-// Node only, no packages: `node scripts/build-browser.mjs`
+// Builds dist/: the four files attached to every release, and the unpacked browser extension.
+// Node only, no packages: `node scripts/build.mjs`
 import fs from 'node:fs'
 import path from 'node:path'
 import zlib from 'node:zlib'
@@ -30,12 +30,13 @@ export const bundle = entry => {
 }
 
 // A plain zip with a fixed date, so the same sources always give the same file.
+// Each file is [name, data] or [name, data, mode]; the mode keeps a script runnable after unpacking on macOS.
 export const zip = files => {
   const locals = []
   const central = []
   let offset = 0
 
-  for (const [name, data] of files) {
+  for (const [name, data, mode = 0o644] of files) {
     const title = Buffer.from(name)
     const packed = zlib.deflateRawSync(data)
     const head = Buffer.alloc(26)
@@ -50,9 +51,10 @@ export const zip = files => {
     head.writeUInt16LE(title.length, 22)
     const place = Buffer.alloc(14)
 
+    place.writeUInt32LE(((0o100000 | mode) << 16) >>> 0, 6)
     place.writeUInt32LE(offset, 10)
     locals.push(Buffer.from('PK\x03\x04', 'latin1'), head, title, packed)
-    central.push(Buffer.from('PK\x01\x02\x14\x00', 'latin1'), head, place, title)
+    central.push(Buffer.from('PK\x01\x02\x14\x03', 'latin1'), head, place, title)
     offset += 30 + title.length + packed.length
   }
   const directory = Buffer.concat(central)
@@ -81,6 +83,25 @@ export const extensionFiles = () => [
     })),
 ]
 
+// Windows needs CRLF in a .cmd file and macOS needs LF in a shell script, whatever the checkout has.
+const installer = (name, eol) => Buffer.from(fs.readFileSync(at('installer', name), 'utf8').replace(/\r?\n/g, eol))
+
+export const releaseFiles = () => [
+  ['claw-meter-browser.zip', zip(extensionFiles())],
+  ['claw-meter-skill.zip', zip([['claw-meter/SKILL.md', fs.readFileSync(at('chat/claw-meter/SKILL.md'))]])],
+  ['Install-ClawMeter.cmd', installer('Install-ClawMeter.cmd', '\r\n')],
+  ['Install-ClawMeter-macOS.zip', zip([['Install-ClawMeter.command', installer('Install-ClawMeter.command', '\n'), 0o755]])],
+]
+
+// The changelog entry of one version, used as the release notes.
+export const notesFor = version => {
+  const entry = fs.readFileSync(at('CHANGELOG.md'), 'utf8').split(/^## /m).find(part => part.split(/\r?\n/)[0].trim() === version)
+
+  if (entry === undefined) throw new Error(`CHANGELOG.md has no entry for ${version}`)
+
+  return `${entry.slice(entry.indexOf('\n') + 1).trim()}\n`
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const files = extensionFiles()
 
@@ -89,7 +110,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     fs.mkdirSync(path.dirname(at('dist/browser', name)), { recursive: true })
     fs.writeFileSync(at('dist/browser', name), data)
   }
-  fs.writeFileSync(at('dist/claw-meter-browser.zip'), zip(files))
-  fs.writeFileSync(at('dist/claw-meter-skill.zip'), zip([['claw-meter/SKILL.md', fs.readFileSync(at('chat/claw-meter/SKILL.md'))]]))
-  console.log('dist/browser, dist/claw-meter-browser.zip, dist/claw-meter-skill.zip')
+  for (const [name, data] of releaseFiles()) {
+    fs.writeFileSync(at('dist', name), data)
+    console.log(`dist/${name}`)
+  }
+  const { version } = JSON.parse(fs.readFileSync(at('.claude-plugin/plugin.json'), 'utf8'))
+
+  fs.writeFileSync(at('dist/notes.md'), notesFor(version))
 }
