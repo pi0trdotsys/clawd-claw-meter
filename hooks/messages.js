@@ -8,6 +8,7 @@ const en = {
     next: 'Next',
     hide: 'Hide',
     show: 'Show the crab',
+    gauges: { ctx: 'context', five: '5 h', seven: '7 days' },
     initial: "Hi! I'll show your context, limits and tips here.",
     crabAlt: mood => `Orange pixel crab (${mood})`,
     moods: {
@@ -393,6 +394,7 @@ const pl = {
     next: 'Dalej',
     hide: 'Ukryj',
     show: 'Pokaż kraba',
+    gauges: { ctx: 'kontekst', five: '5 h', seven: '7 dni' },
     initial: 'Cześć! Pokażę tu zużycie kontekstu, limity i wskazówki.',
     crabAlt: mood => `Pomarańczowy pikselowy krab (${mood})`,
     moods: {

@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "Claw Meter for Claude",
+  "version": "0.13.0",
+  "description": "A pixel crab on claude.ai that shows your usage limits, warns you in time and reminds you to take breaks. Unofficial.",
+  "icons": { "512": "icon.png" },
+  "permissions": ["storage"],
+  "content_scripts": [
+    {
+      "matches": ["https://claude.ai/*"],
+      "js": ["content.js"],
+      "css": ["content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["crabs/*.svg"], "matches": ["https://claude.ai/*"] }
+  ],
+  "action": { "default_title": "Claw Meter", "default_popup": "popup.html" },
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "clawd-claw-meter@pi0trdotsys.github.io",
+      "strict_min_version": "140.0",
+      "data_collection_permissions": { "required": ["none"] }
+    }
+  }
+}
