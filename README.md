@@ -47,7 +47,16 @@ These previews come from the plugin's own drawing code in a mock chat window. Co
 
 ## Getting started
 
-### Install
+### Pick your version
+
+| Where you use Claude | What to install | What you get |
+|---|---|---|
+| Claude Code in the desktop app | the plugin | the animated crab, all numbers, the theme |
+| Claude Code in the terminal | the same plugin | the crab in characters, all numbers, no theme |
+| claude.ai in a browser | the browser extension | the animated crab, 5-hour and 7-day limits, tips and breaks |
+| Regular chats, desktop and mobile apps included | the skill | a chat check and a handover summary, when you ask |
+
+### Install the plugin
 
 **Without commands.** Download the installer, double-click it and press the button:
 
@@ -70,6 +79,19 @@ Or in a Claude Code session in the terminal:
 
 **In the desktop app.** Click **+** next to the message box, choose **Plugins**, then **Add marketplace**, enter `pi0trdotsys/clawd-claw-meter` and choose **Add plugin**. If the crab does not appear, run `/reload-plugins`.
 
+### Install the browser extension
+
+Download [claw-meter-browser.zip](https://github.com/pi0trdotsys/clawd-claw-meter/releases/latest/download/claw-meter-browser.zip) and unpack it.
+
+- **Chrome, Edge, Brave:** open `chrome://extensions`, turn on **Developer mode**, choose **Load unpacked** and pick the folder.
+- **Firefox 140 or newer:** open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and pick `manifest.json`. Firefox forgets it when it closes, because the add-on is not signed.
+
+Click the extension's icon to change the colour, language and break reminders.
+
+### Install the skill for regular chats
+
+Regular chats do not let a plugin draw on the screen, so there the crab answers only when asked. Download [claw-meter-skill.zip](https://github.com/pi0trdotsys/clawd-claw-meter/releases/latest/download/claw-meter-skill.zip), upload it in Claude under **Customize > Skills**, then write "crab, how heavy is this chat?".
+
 ### Update
 
 ```bash
@@ -88,6 +110,7 @@ Then restart Claude.
 | `language` | `auto`, `en`, `pl` | `auto` | `auto` follows the language of your messages |
 | `wellbeing` | `true`, `false` | `true` | break reminders and well-being tips |
 | `breakEvery` | `off`, `30`, `45`, `60`, `90` | `45` | minutes between break reminders |
+| `terminal` | `full`, `compact`, `off` | `full` | the crab in the terminal; a small window always gets the one-line version |
 
 **Next** shows another line, **Hide** tucks the crab away and **Show the crab** brings it back.
 
@@ -142,13 +165,14 @@ There are more than **450 lines in each language**. Tips, facts and jokes are dr
 ## Good to know
 
 - **The cost is an estimate** based on list prices. On a subscription it may show nothing. Your real bill is the one that counts.
-- **The crab lives in the Claude desktop app.** The colours also work in other places that support themes. The terminal does not show them.
+- **The terminal shows the crab but not the theme.** To press its buttons from the keyboard, use `ctrl+x` then `tab`.
+- **The browser extension reads limits from an undocumented claude.ai address.** If Claude changes it, the crab says so and keeps giving tips. It cannot see the context size or cost.
 - **Well-being tips are not medical advice.** If something hurts for long, see a professional.
 
 ## Privacy
 
-- **It does not use your tokens.** The crab never calls a model. It reads only the numbers your session already has.
-- **It does not send anything anywhere.** There are no network connections and no analytics.
+- **It does not use your tokens.** The crab never calls a model. It reads only the numbers your session already has. The skill is the exception: it is part of the chat, so its answers count like any other.
+- **It does not send anything anywhere.** The plugin makes no network connections, and there are no analytics. The browser extension asks only claude.ai for your limits, with the sign-in the page already has, and does not read your messages.
 - **It decides everything on your computer.** To pick its mood and tips, it looks at the tools and commands used in the session and at the language of your messages. It stores only daily totals, achievements, warnings already shown and the chosen language.
 
 ## Tech stack
@@ -163,12 +187,18 @@ There are more than **450 lines in each language**. Tips, facts and jokes are dr
 hooks/messages.js       everything the crab says, in English and Polish
 hooks/logic.js          rules for tips, statistics and achievements
 hooks/register.tsx      the crab, the theme and the connection to Claude
+hooks/terminal.js       the crab in the terminal
+browser/                the browser extension
+chat/                   the skill for regular chats
+scripts/                the build of the extension and the skill
 installer/              installers for Windows and macOS
 docs/                   the website
 tests/                  tests
 ```
 
 Want to add a line? Put it in a list in [`hooks/messages.js`](hooks/messages.js), or add a whole new language next to `en` and `pl`. Pull requests are welcome, especially with new languages.
+
+Build the extension and the skill into `dist/` with `node scripts/build-browser.mjs`. `claude plugin test .` checks how the plugin draws.
 
 Run the tests with `node --test`. They check that both languages have the same lists, no line is repeated, every line fits in the bubble and the manifests agree. [CI](.github/workflows/ci.yml) runs them for every change.
 

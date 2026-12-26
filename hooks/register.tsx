@@ -6,6 +6,8 @@ import { LANGS } from './messages.js'
 import type { Lang } from './messages.js'
 import { ACHIEVEMENTS, archiveDay, averages, breakMs, classifyWork, dayKey, earned, streakDays } from './logic.js'
 import type { PastDay } from './logic.js'
+import { bar, crabFace, crabLines, gauges, terminalMode } from './terminal.js'
+import type { Gauge } from './terminal.js'
 
 // Phosphor colours on a dark tinted background, with a little pixel crab that talks.
 type AccentName = 'orange' | 'green' | 'purple' | 'cyan'
@@ -268,6 +270,9 @@ ${bg === 'crab' ? `<g class="walk" opacity=".3"><svg x="126" y="4" width="28" he
 const tip = atom({ plugin: 'clawd-claw-meter', key: 'tip' } as const, LANGS.en.ui.initial)
 const isHidden = atom({ plugin: 'clawd-claw-meter', key: 'isHidden' } as const, false)
 const moodAtom = atom({ plugin: 'clawd-claw-meter', key: 'mood' } as const, 'calm')
+const meterAtom = atom({ plugin: 'clawd-claw-meter', key: 'meter' } as const, null)
+
+const GAUGE_COLORS: Record<Gauge['level'], string> = { ok: '#7ed957', warn: '#ffc233', high: '#ff5252' }
 
 const styleFor = (bg: Background, P: Pal, theme: ThemeSetArgs['colors']): ThemeSetArgs => ({
   colors: theme,
@@ -567,7 +572,10 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     const unpainted = problems.find(line => line.startsWith("Desktop won't paint"))
 
-    if (unpainted !== undefined) {
+    // Themes do not paint in a terminal: the crab still works there, so there is nothing to report.
+    const isTerminal = e.surface === 'terminal'
+
+    if (unpainted !== undefined && !isTerminal) {
       $.ui.toast(unpainted)
     }
 
@@ -643,7 +651,7 @@ export const register: Register = (on, options) => {
       set = await $.theme.set({ ...styleFor(bg, P, theme), style: undefined })
     }
 
-    if (!set.isDrawn) {
+    if (!set.isDrawn && !isTerminal) {
       $.ui.status(set.reason)
     }
 
@@ -687,6 +695,12 @@ export const register: Register = (on, options) => {
       await update($, tip, () => message)
     }
     await update($, moodAtom, () => mood)
+    const meter = {
+      ctx: pct ?? null,
+      five: rates.find(r => r.kind === 'five_hour')?.percentUsed ?? null,
+      seven: rates.find(r => r.kind === 'seven_day')?.percentUsed ?? null,
+    }
+    await update($, meterAtom, () => meter)
 
     const toasts = newToasts()
 
@@ -855,9 +869,86 @@ export const register: Register = (on, options) => {
   })
 
   on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    if (e.surface !== 'desktop' || e.props.hasSurvey) {
-      return next(e)
+    if (e.props.hasSurvey) return next(e)
+    if (e.surface === 'terminal') {
+      const mode = terminalMode(options.terminal, e.props.bodyColumns, e.props.maxRows)
+
+      if (mode === 'off') return next(e)
+
+      const ui = L().ui
+      const { Box, Button, Text } = $.ui.resolve(e)
+
+      if (await read($, isHidden)) {
+        return <Button key="show" label={ui.show} onPress={() => update($, isHidden, () => false)} />
+      }
+
+      const text = await read($, tip)
+      const mood = await read($, moodAtom)
+      const shownGauges = gauges(await read($, meterAtom), ui.gauges)
+
+      if (mode === 'compact') {
+        return (
+          <Box flexDirection="row" gap={1}>
+            <Box flexShrink={0}>
+              <Text color={P.body}>{crabFace(mood)}</Text>
+            </Box>
+            {shownGauges.slice(0, 2).map(g => (
+              <Box flexShrink={0}>
+                <Text color={GAUGE_COLORS[g.level]}>{`${g.label} ${g.pct}%`}</Text>
+              </Box>
+            ))}
+            <Text wrap="truncate-end">{text}</Text>
+          </Box>
+        )
+      }
+
+      return (
+        <Box flexDirection="row" gap={2}>
+          <Box flexDirection="column" flexShrink={0} width={11}>
+            {crabLines(mood, { X: P.body, S: P.shade, E: P.s0 }).map(line => (
+              <Text>
+                {line.map(run => (
+                  <Text color={run.color} backgroundColor={run.backgroundColor}>
+                    {run.text}
+                  </Text>
+                ))}
+              </Text>
+            ))}
+          </Box>
+          <Box flexDirection="column" flexGrow={1} flexShrink={1}>
+            <Text>{text}</Text>
+            <Box flexDirection="row" flexWrap="wrap" columnGap={2}>
+              {shownGauges.map(g => {
+                const b = bar(g.pct)
+
+                return (
+                  <Text>
+                    {`${g.label} `}
+                    <Text color={GAUGE_COLORS[g.level]}>{b.full}</Text>
+                    <Text dimColor>{b.rest}</Text>
+                    {` ${g.pct}%`}
+                  </Text>
+                )
+              })}
+            </Box>
+            <Box flexDirection="row" gap={1}>
+              <Button
+                key="next"
+                label={ui.next}
+                onPress={() => {
+                  const message = pick()
+                  shown = message
+
+                  return update($, tip, () => message)
+                }}
+              />
+              <Button key="hide" label={ui.hide} onPress={() => update($, isHidden, () => true)} />
+            </Box>
+          </Box>
+        </Box>
+      )
     }
+    if (e.surface !== 'desktop') return next(e)
 
     const ui = L().ui
     const hidden = await read($, isHidden)

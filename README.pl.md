@@ -47,7 +47,16 @@ Te podglądy tworzy kod rysujący samej wtyczki w makiecie okna czatu. W prawdzi
 
 ## Jak zacząć
 
-### Instalacja
+### Wybierz swoją wersję
+
+| Gdzie używasz Claude | Co zainstalować | Co dostajesz |
+|---|---|---|
+| Claude Code w aplikacji desktopowej | wtyczka | animowany krab, wszystkie liczby, motyw |
+| Claude Code w terminalu | ta sama wtyczka | krab ze znaków, wszystkie liczby, bez motywu |
+| claude.ai w przeglądarce | rozszerzenie | animowany krab, limity 5-godzinny i 7-dniowy, porady i przerwy |
+| Zwykłe czaty, także w aplikacji desktopowej i mobilnej | skill | ocena czatu i streszczenie do nowego, gdy o to poprosisz |
+
+### Instalacja wtyczki
 
 **Bez komend.** Pobierz instalator, kliknij go dwa razy i naciśnij przycisk:
 
@@ -70,6 +79,19 @@ Albo w sesji Claude Code w terminalu:
 
 **W aplikacji desktopowej.** Kliknij **+** obok pola wiadomości, wybierz **Plugins**, potem **Add marketplace**, wpisz `pi0trdotsys/clawd-claw-meter` i wybierz **Add plugin**. Jeśli krab się nie pojawi, wpisz `/reload-plugins`.
 
+### Instalacja rozszerzenia do przeglądarki
+
+Pobierz [claw-meter-browser.zip](https://github.com/pi0trdotsys/clawd-claw-meter/releases/latest/download/claw-meter-browser.zip) i rozpakuj.
+
+- **Chrome, Edge, Brave:** otwórz `chrome://extensions`, włącz **Tryb dewelopera**, wybierz **Załaduj rozpakowane** i wskaż folder.
+- **Firefox 140 lub nowszy:** otwórz `about:debugging#/runtime/this-firefox`, wybierz **Tymczasowo wczytaj dodatek** i wskaż `manifest.json`. Firefox zapomni go po zamknięciu, bo dodatek nie jest podpisany.
+
+Kliknij ikonę rozszerzenia, aby zmienić kolor, język i przypomnienia o przerwie.
+
+### Instalacja skilla do zwykłych czatów
+
+Zwykłe czaty nie pozwalają wtyczce rysować na ekranie, więc krab odpowiada tam tylko na prośbę. Pobierz [claw-meter-skill.zip](https://github.com/pi0trdotsys/clawd-claw-meter/releases/latest/download/claw-meter-skill.zip), dodaj go w Claude w **Customize > Skills**, a potem napisz „krabie, jak ciężki jest ten czat?”.
+
 ### Aktualizacja
 
 ```bash
@@ -88,6 +110,7 @@ Potem uruchom Claude ponownie.
 | `language` | `auto`, `en`, `pl` | `auto` | `auto` idzie za językiem Twoich wiadomości |
 | `wellbeing` | `true`, `false` | `true` | przypomnienia o przerwach i porady o dobrym samopoczuciu |
 | `breakEvery` | `off`, `30`, `45`, `60`, `90` | `45` | co ile minut przypominać o przerwie |
+| `terminal` | `full`, `compact`, `off` | `full` | krab w terminalu; małe okno zawsze dostaje wersję jednolinijkową |
 
 **Dalej** pokazuje kolejne zdanie, **Ukryj** chowa kraba, a **Pokaż kraba** go przywraca.
 
@@ -142,13 +165,14 @@ W każdym języku jest ponad **450 zdań**. Porady, ciekawostki i żarty są los
 ## Warto wiedzieć
 
 - **Koszt to szacunek** według cen katalogowych. Przy subskrypcji może się nie pokazywać. Liczy się Twój prawdziwy rachunek.
-- **Krab mieszka w aplikacji desktopowej Claude.** Kolory działają też w innych miejscach, które obsługują motywy. Terminal ich nie pokazuje.
+- **Terminal pokazuje kraba, ale nie motyw.** Do jego przycisków dojdziesz z klawiatury przez `ctrl+x`, a potem `tab`.
+- **Rozszerzenie czyta limity z nieudokumentowanego adresu claude.ai.** Jeśli Claude go zmieni, krab o tym powie i dalej będzie dawał porady. Nie widzi rozmiaru kontekstu ani kosztu.
 - **Porady o samopoczuciu to nie porady medyczne.** Jeśli coś długo boli, idź do specjalisty.
 
 ## Prywatność
 
-- **Nie zużywa Twoich tokenów.** Krab nigdy nie wywołuje modelu. Czyta tylko liczby, które sesja już ma.
-- **Niczego nigdzie nie wysyła.** Nie ma połączeń sieciowych ani analityki.
+- **Nie zużywa Twoich tokenów.** Krab nigdy nie wywołuje modelu. Czyta tylko liczby, które sesja już ma. Wyjątkiem jest skill: działa w czacie, więc jego odpowiedzi liczą się jak każde inne.
+- **Niczego nigdzie nie wysyła.** Wtyczka nie łączy się z siecią i nigdzie nie ma analityki. Rozszerzenie pyta o limity tylko claude.ai, korzystając z zalogowania na stronie, i nie czyta Twoich wiadomości.
 - **O wszystkim decyduje na Twoim komputerze.** Żeby dobrać nastrój i porady, patrzy na narzędzia i polecenia użyte w sesji oraz na język Twoich wiadomości. Zapisuje tylko sumy dzienne, osiągnięcia, pokazane już ostrzeżenia i wybrany język.
 
 ## Technologie
@@ -163,12 +187,18 @@ W każdym języku jest ponad **450 zdań**. Porady, ciekawostki i żarty są los
 hooks/messages.js       wszystko, co mówi krab, po angielsku i po polsku
 hooks/logic.js          zasady porad, statystyk i osiągnięć
 hooks/register.tsx      krab, motyw i połączenie z Claude
+hooks/terminal.js       krab w terminalu
+browser/                rozszerzenie do przeglądarki
+chat/                   skill do zwykłych czatów
+scripts/                budowanie rozszerzenia i skilla
 installer/              instalatory dla Windows i macOS
 docs/                   strona internetowa
 tests/                  testy
 ```
 
 Chcesz dodać zdanie? Dopisz je do listy w [`hooks/messages.js`](hooks/messages.js) albo dodaj cały nowy język obok `en` i `pl`. Pull requesty są mile widziane, zwłaszcza z nowymi językami.
+
+Rozszerzenie i skill zbudujesz do `dist/` poleceniem `node scripts/build-browser.mjs`. `claude plugin test .` sprawdza, jak rysuje wtyczka.
 
 Testy uruchomisz poleceniem `node --test`. Sprawdzają, czy oba języki mają te same listy, żadne zdanie się nie powtarza, każde mieści się w dymku, a manifesty są zgodne. [CI](.github/workflows/ci.yml) uruchamia je przy każdej zmianie.
 

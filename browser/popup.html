@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Claw Meter</title>
+<style>
+  body { width: 270px; margin: 0; padding: 14px; background: #14100c; color: #fbe9d6; font: 13px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+  h1 { margin: 0 0 10px; font-size: 15px; color: #ff8a2b; }
+  label { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0; }
+  select { background: #251d16; color: #fbe9d6; border: 1px solid #b09879; padding: 3px 6px; font: inherit; }
+  input { accent-color: #ff8a2b; width: 16px; height: 16px; }
+  p { margin: 12px 0 0; color: #b09879; font-size: 12px; }
+</style>
+</head>
+<body>
+<h1>Claw Meter</h1>
+<label><span data-en="Colour" data-pl="Kolor"></span>
+  <select id="accent">
+    <option value="orange" data-en="orange" data-pl="pomarańczowy"></option>
+    <option value="green" data-en="green" data-pl="zielony"></option>
+    <option value="purple" data-en="purple" data-pl="fioletowy"></option>
+    <option value="cyan" data-en="cyan" data-pl="turkusowy"></option>
+  </select></label>
+<label><span data-en="Language" data-pl="Język"></span>
+  <select id="language">
+    <option value="auto" data-en="same as claude.ai" data-pl="jak na claude.ai"></option>
+    <option value="en" data-en="English" data-pl="English"></option>
+    <option value="pl" data-en="Polski" data-pl="Polski"></option>
+  </select></label>
+<label><span data-en="Well-being tips" data-pl="Dbanie o siebie"></span><input id="wellbeing" type="checkbox"></label>
+<label><span data-en="Break reminder" data-pl="Przypomnienie o przerwie"></span>
+  <select id="breakEvery">
+    <option value="off" data-en="off" data-pl="wyłączone"></option>
+    <option value="30">30 min</option>
+    <option value="45">45 min</option>
+    <option value="60">60 min</option>
+    <option value="90">90 min</option>
+  </select></label>
+<p data-en="Unofficial. Nothing leaves claude.ai and your browser." data-pl="Nieoficjalne. Nic nie wychodzi poza claude.ai i Twoją przeglądarkę."></p>
+<script src="popup.js"></script>
+</body>
+</html>

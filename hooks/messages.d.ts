@@ -8,6 +8,7 @@ export type Messages = {
     next: string
     hide: string
     show: string
+    gauges: { ctx: string; five: string; seven: string }
     initial: string
     crabAlt: (mood: string) => string
     moods: Record<string, string>

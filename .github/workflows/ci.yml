@@ -27,10 +27,10 @@ jobs:
           node-version: '22'
       - name: Hook scripts parse
         run: |
-          for f in hooks/*.js; do node --check "$f"; done
+          for f in hooks/*.js browser/*.js; do node --check "$f"; done
       - name: JSON files are valid
         run: |
-          for f in .claude-plugin/*.json hooks/hooks.json; do
+          for f in .claude-plugin/*.json hooks/hooks.json browser/manifest.json; do
             node -e "JSON.parse(require('fs').readFileSync(process.argv[1], 'utf8'))" "$f"
           done
       - name: Plugin version matches the changelog
@@ -47,5 +47,7 @@ jobs:
         run: test -s types/index.d.ts
       - name: Unit tests (messages, logic, manifests)
         run: node --test
+      - name: Browser extension and skill build
+        run: node scripts/build-browser.mjs
       - name: Plugin code compiles
         run: npx --yes esbuild hooks/register.tsx --loader:.tsx=tsx --format=esm --log-level=warning --outfile=/dev/null

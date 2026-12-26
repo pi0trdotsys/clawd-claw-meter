@@ -1,0 +1,34 @@
+#claw-meter, #claw-meter * { all: unset; box-sizing: border-box; }
+#claw-meter {
+  --cm-accent: #ff8a2b; --cm-body: #d97757; --cm-bg: #14100c; --cm-line: #2e241b; --cm-t1: #fbe9d6; --cm-t2: #d9bfa5;
+  position: fixed; right: 16px; bottom: 16px; z-index: 40; display: flex; flex-direction: column; align-items: flex-end; gap: 8px;
+  font: 13px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: var(--cm-t1); pointer-events: none;
+}
+#claw-meter[data-accent="green"] { --cm-accent: #5fd35f; --cm-body: #4fb86a; --cm-bg: #0c140e; --cm-line: #1e3022; --cm-t1: #e3f7e6; --cm-t2: #b8d9bd; }
+#claw-meter[data-accent="purple"] { --cm-accent: #b78cff; --cm-body: #9a6fe0; --cm-bg: #110d18; --cm-line: #292035; --cm-t1: #efe6fb; --cm-t2: #cdbfe3; }
+#claw-meter[data-accent="cyan"] { --cm-accent: #3fd0e0; --cm-body: #2fb3c4; --cm-bg: #0a1316; --cm-line: #1c3035; --cm-t1: #e0f6f9; --cm-t2: #b3d8de; }
+#claw-meter .cm-panel {
+  display: flex; flex-direction: column; gap: 8px; width: 240px; padding: 10px 12px; pointer-events: auto;
+  background: var(--cm-bg); border: 2px solid var(--cm-body); border-radius: 10px;
+}
+#claw-meter .cm-text { display: block; overflow-wrap: anywhere; }
+#claw-meter .cm-bars { display: flex; flex-direction: column; gap: 4px; }
+#claw-meter .cm-bars:empty { display: none; }
+#claw-meter .cm-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--cm-t2); }
+#claw-meter .cm-label { width: 48px; }
+#claw-meter .cm-track { display: block; flex: 1; height: 8px; background: var(--cm-line); }
+#claw-meter .cm-fill { display: block; height: 100%; background: #7ed957; }
+#claw-meter .cm-fill.cm-warn { background: #ffc233; }
+#claw-meter .cm-fill.cm-high { background: #ff5252; }
+#claw-meter .cm-pct { width: 36px; text-align: right; }
+#claw-meter .cm-buttons { display: flex; gap: 14px; }
+#claw-meter .cm-button { cursor: pointer; color: var(--cm-accent); font-size: 12px; }
+#claw-meter .cm-button:hover { text-decoration: underline; }
+#claw-meter .cm-crab { display: block; cursor: pointer; pointer-events: auto; flex: none; }
+#claw-meter .cm-img { display: block; width: 65px; height: 60px; }
+#claw-meter .cm-button:focus-visible, #claw-meter .cm-crab:focus-visible { outline: 2px solid var(--cm-accent); outline-offset: 2px; }
+#claw-meter.cm-hidden .cm-panel { display: none; }
+#claw-meter.cm-hidden .cm-img { width: 39px; height: 36px; }
+/* Unless there is clearly room beside the message box, stay above it and its send button. */
+@media (max-width: 1600px) { #claw-meter { bottom: 140px; } }
+@media print { #claw-meter { display: none; } }

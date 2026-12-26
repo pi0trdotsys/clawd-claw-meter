@@ -1,6 +1,6 @@
 {
   "name": "clawd-claw-meter",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "author": { "name": "NullPointer Studio" },
   "icon": "./icon.png",
   "description": "Pixel-art terminal theme with a talking pixel crab: live token usage, limits, cost, daily stats, achievements, tips that match your work, and gentle well-being nudges. Four colour themes, English and Polish. / Pixelowy motyw terminalowy z gadającym krabem: tokeny, limity, koszt, statystyki dnia, osiągnięcia, porady dopasowane do pracy i dbanie o siebie. Cztery kolory, po angielsku i po polsku.",
@@ -58,6 +58,17 @@
         "90"
       ],
       "default": "45"
+    },
+    "terminal": {
+      "type": "string",
+      "title": "Terminal crab / Krab w terminalu",
+      "description": "full: pixel crab with gauges, compact: one line, off: no crab in the terminal",
+      "options": [
+        "full",
+        "compact",
+        "off"
+      ],
+      "default": "full"
     }
   }
 }

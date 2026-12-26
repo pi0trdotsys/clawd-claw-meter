@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0
+- The crab now lives in the terminal too: drawn with half blocks, with its bubble and gauges for the context and both limits. A small window gets a one-line crab. The new `terminal` setting picks `full`, `compact` or `off`.
+- The terminal no longer shows a status line saying that themes cannot be drawn there.
+- New browser extension for claude.ai (Chrome, Edge, Firefox): the 5-hour and 7-day limits, warnings, tips and break reminders. It is a separate download, built from `browser/`.
+- New skill for regular Claude chats: it judges how heavy a chat has become and writes a handover for a new one. It is a separate download, so it adds nothing to Claude Code sessions.
+
 ## 0.12.0
 - New app icon: the pixel crab with a usage meter (`icon.png`, `icon.svg`).
 - The plugin is now called `clawd-claw-meter`, the same as the GitHub repository. It was `terminal-night` before. Install with `/plugin install clawd-claw-meter --marketplace pi0trdotsys/clawd-claw-meter`. Stored statistics from the old name are not carried over.
