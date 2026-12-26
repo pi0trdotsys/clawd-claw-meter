@@ -30,7 +30,11 @@ Ever hit a usage limit in the middle of a task? Or watched the context fill up u
 |:---:|:---:|
 | <img src="assets/bar-numbers.png" alt="Chat window with the crab at the bottom and a bubble saying Context: 42% (84k of 200k tokens)" width="400"> | <img src="assets/bar-warning.png" alt="Panicking crab warning that the context is 88% full" width="400"> |
 
-These previews come from the plugin's own drawing code in a mock chat window. Colours and spacing in the real app can differ slightly.
+| In the terminal | On claude.ai |
+|:---:|:---:|
+| <img src="assets/terminal.png" alt="Terminal session with the crab in characters, a warning about the 5-hour limit and three gauges" width="400"> | <img src="assets/browser.png" alt="claude.ai with the crab in the corner and a bubble showing the 5-hour and 7-day limits" width="400"> |
+
+These previews come from the plugin's own drawing code in mock windows. Colours and spacing in the real app can differ slightly.
 
 ## Features
 

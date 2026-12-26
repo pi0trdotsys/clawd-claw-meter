@@ -30,7 +30,11 @@ Zdarzyło Ci się trafić na limit w połowie zadania? Albo patrzeć, jak kontek
 |:---:|:---:|
 | <img src="assets/bar-pl.png" alt="Okno czatu z krabem w czapce nocnej i dymkiem: Dzień dobry! Najpierw kawa, potem kod." width="400"> | <img src="assets/bar-warning.png" alt="Spanikowany krab ostrzega, że kontekst jest zapełniony w 88%" width="400"> |
 
-Te podglądy tworzy kod rysujący samej wtyczki w makiecie okna czatu. W prawdziwej aplikacji kolory i odstępy mogą się trochę różnić.
+| W terminalu | Na claude.ai |
+|:---:|:---:|
+| <img src="assets/terminal-pl.png" alt="Sesja w terminalu z krabem ze znaków, ostrzeżeniem o limicie 5 h i trzema wskaźnikami" width="400"> | <img src="assets/browser-pl.png" alt="claude.ai z krabem w rogu i dymkiem z limitami 5-godzinnym i 7-dniowym" width="400"> |
+
+Te podglądy tworzy kod rysujący samej wtyczki w makietach okien. W prawdziwej aplikacji kolory i odstępy mogą się trochę różnić.
 
 ## Funkcje
 
